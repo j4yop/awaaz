@@ -1,0 +1,11 @@
+{
+  "name": "awaaz",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AWAAZ — the screenshot is a claim, the soundbox is the truth. A 2D browser game about catching fake UPI payments in the chai-stall morning rush.",
+  "type": "module",
+  "scripts": {
+    "test": "node test-engine.mjs",
+    "start": "python3 -m http.server 5173"
+  }
+}
