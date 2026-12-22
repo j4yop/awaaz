@@ -77,7 +77,7 @@ Each stage has a **goal**, **outputs**, **exit test**, and **status**. Stages ar
 - [ ] Devpost only links the production URL (not a preview/deployment-protection URL).
 - [ ] Optional domain bonus: `awaaz.live` (unclaimed per DNS) only if it resolves before deadline; otherwise skip.
 
-**Status:** ⏳ In progress.
+**Status:** ✅ Deployed — https://awaaz-umber.vercel.app (production alias, public, no auth). Desktop/mobile verification checklist above still to tick.
 
 ---
 

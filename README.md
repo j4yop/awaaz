@@ -4,7 +4,7 @@
 
 **AWAAZ** is a 2D, mobile-first browser game about the most ordinary Indian scam of the day: the fake UPI “Payment Successful” screenshot. You run a chai stall through the 9 AM rush. Every customer waves a phone at you. Some receipts are real. Some are perfect fakes, stale replays, underpayments, pending transfers, collect requests, or paid to the wrong UPI ID. The only truth is the **soundbox ledger**.
 
-- **Play:** `https://awaaz-game.vercel.app` _(update after deploy)_
+- **Play:** https://awaaz-umber.vercel.app
 - **Repo:** `https://github.com/j4yop/awaaz`
 - **Stack:** Vite-free static ES modules, vanilla JS + DOM/CSS, zero runtime dependencies. No canvas, no 3D.
 
