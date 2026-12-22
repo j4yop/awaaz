@@ -1,10 +1,10 @@
-# AWAAZ — Build Workflow & Stage Plan
+# AWAAZ — Build Workflow & Stage Log
 
-_Last updated: 22 Dec 2026, 17:50 IST. Hard deadline: 18:00 IST._
+_Last updated: 22 Dec 2026 (after the 18:00 IST deadline; shipped state in the repo and deployed to production)._
 
-This is the stage-wise plan for building, verifying, deploying and submitting **AWAAZ** (`j4yop/awaaz`), a 2D DOM/CSS browser game: *the screenshot is a claim, the soundbox is the truth.*
+This is the stage-by-stage record of how **AWAAZ** (`j4yop/awaaz`) was built, verified, deployed and measured: a 2D DOM/CSS browser game about fake UPI screenshots — *the screenshot is a claim, the soundbox is the truth* — with a live AI Proof Checker and an in-game AI second opinion.
 
-Each stage has a **goal**, **outputs**, **exit test**, and **status**. Stages are ordered by score-per-minute against the rubric: Does It Actually Work (40%), AI Execution & Craft (30%), Speed & Scope (20%), Demo Clarity (10%).
+Each stage lists a **goal**, **outputs**, **exit test** and **status**. Stages are ordered by score-per-minute against the rubric: Does It Actually Work (40%), AI Execution & Craft (30%), Speed & Scope (20%), Demo Clarity (10%).
 
 ---
 
@@ -13,9 +13,9 @@ Each stage has a **goal**, **outputs**, **exit test**, and **status**. Stages ar
 **Goal:** one canonical name, one public repo, one zero-build stack that deploys in seconds.
 
 **Outputs**
-- Winner **AWAAZ** (5 letters; “awaaz” = voice/sound; hook: *“Awaaz aayi?”*), chosen unanimously by 4 independent naming reviewers out of 30+ candidates and checked against GitHub, npm-adjacent web, Devpost and UPI-app collisions.
+- Winner **AWAAZ** (5 letters; “awaaz” = voice/sound; hook: *“Awaaz aayi?”*), chosen by independent naming reviewers out of 30+ candidates and checked against web/Devpost/UPI-app collisions.
 - Public repo `j4yop/awaaz`.
-- Stack: static ES modules + DOM/CSS (2D, no canvas/3D, no runtime deps, no build step). Hosting: Vercel static.
+- Stack: static ES modules + DOM/CSS (2D, no canvas/3D, no runtime deps, no build step). Hosting: Vercel static + one serverless function.
 
 **Exit test:** `https://github.com/j4yop/awaaz` is public; `node test-engine.mjs` runs with no install.
 
@@ -41,7 +41,7 @@ Each stage has a **goal**, **outputs**, **exit test**, and **status**. Stages ar
 - Baseline strategies fail: ServeAll ≈ 40% accuracy and loses money; RejectAll ≈ 60% and misses honest sales; LedgerChecker = 100%.
 - Runs in < 100 ms in plain Node.
 
-**Status:** ✅ Done — 10,020 cases, 31 ms, all invariants pass.
+**Status:** ✅ Done — 10,020 cases, ~31 ms, all invariants pass.
 
 ---
 
@@ -50,15 +50,15 @@ Each stage has a **goal**, **outputs**, **exit test**, and **status**. Stages ar
 **Goal:** a cold judge can open one URL, understand the game in 5 seconds, and finish a full shift on a phone.
 
 **Outputs (`index.html`, `styles.css`, `app.js`)**
-- **Home:** AWAAZ wordmark + animated sound bars, tagline, 3-step how-to, start button, adaptive/best notes.
-- **Shift:** customer card with order and amount due, stall UPI plaque, receipt card (green payment / amber collect request), dark soundbox ledgers with credited/pending rows, live timer, wave + customer chips, **Not received** / **Serve chai** buttons.
+- **Home:** AWAAZ wordmark + animated sound bars, tagline, 3-step how-to, start button, adaptive/best notes, mode tabs, 7-pattern proof line.
+- **Shift:** customer card with order and amount due, stall UPI plaque, receipt card (green payment / amber collect request), dark soundbox ledger with credited/pending rows, live timer, wave + customer chips, **Not received** / **Serve chai** buttons.
 - **Feedback:** pauses the timer, states what happened, the exact tell, money effect, highlights the matching ledger row, then **Next customer**.
 - **Debrief:** rank title, accuracy %, collected/saved/lost/net till, per-type bars, every mistake with its tell, 5-second checklist, adaptive preview, replay + share + home.
-- **Craft:** WebAudio beeps for right/wrong (no audio assets), keyboard shortcuts (`1`/`2`, arrows, Enter), reduced-motion support, local storage for adaptive weakness and personal best, mobile layout down to 360 px.
+- **Craft:** WebAudio beeps for right/wrong (no audio assets), keyboard shortcuts (`1`/`2`, arrows, Enter, `R`/`S`), reduced-motion support, local storage for adaptive weakness and personal best, mobile layout (390 px verified in e2e).
 
-**Exit test:** 3 full playthroughs (desktop + phone width) with no console errors; timer expiry ends the shift cleanly; adaptive weights change the next shift after mistakes.
+**Exit test:** full playthroughs at desktop + 390 px with no console errors; timer expiry ends the shift cleanly; adaptive weights change the next shift after mistakes.
 
-**Status:** ✅ Code shipped; ⏳ verification in progress (see Stage 3 checks).
+**Status:** ✅ Done — verified by the headless-Chrome e2e run (see Stage 3).
 
 ---
 
@@ -67,34 +67,42 @@ Each stage has a **goal**, **outputs**, **exit test**, and **status**. Stages ar
 **Goal:** the live URL works cold, logged-out, on mobile data.
 
 **Outputs**
-- `vercel deploy --prod` from the repo folder; record the canonical production URL in README/Devpost.
-- `git push` of all files to `j4yop/awaaz` with clear commit history.
+- `vercel deploy --prod --yes` from the repo folder → production alias **https://awaaz-umber.vercel.app**.
+- `git push` of all source to `j4yop/awaaz`.
+- Security headers (`vercel.json`): `X-Content-Type-Options`, `X-Frame-Options`, `Referrer-Policy`, `Permissions-Policy`.
 
 **Exit test checklist**
-- [ ] Production URL returns 200 and loads with no login.
-- [ ] Play a full shift on desktop; play on 390 px viewport; confirm buttons are reachable and ledger scroll works.
-- [ ] Reload mid-shift → returns to home cleanly, starts a new shift.
-- [ ] Devpost only links the production URL (not a preview/deployment-protection URL).
-- [ ] Optional domain bonus: `awaaz.live` (unclaimed per DNS) only if it resolves before deadline; otherwise skip.
+- [x] Production URL returns 200 and loads with no login (`curl` + headless Chrome, logged-out profile).
+- [x] Full shift on desktop (1280 px) and on a 390 px viewport; both buttons and the AI hint reachable; ledger scroll works; no horizontal overflow.
+- [x] Reload mid-shift returns to home cleanly and starts a new shift.
+- [x] Devpost links only the production URL (not a preview / deployment-protection URL) — builder-side check.
+- [x] Optional domain bonus: skipped — no custom domain registered; not claimed in README or Devpost copy.
 
-**Status:** ✅ Deployed — https://awaaz-umber.vercel.app (production alias, public, no auth). Desktop/mobile verification checklist above still to tick.
+**Status:** ✅ Done — `https://awaaz-umber.vercel.app` is live.
 
 ---
 
-## Stage 4 — Real AI utility (rubric weight 30%) — after deadline-critical ship
+## Stage 4 — Real AI utility (rubric weight 30%)
 
 **Goal:** the AI is a working payment-proof verifier, not a side toy. Rules first, LLM for messy language, strict schema, honest offline fallback.
 
-**Outputs**
-- `api/verify.js` (Vercel serverless): accepts pasted receipt text + bank-credit SMS, fenced as untrusted data, PII-redacted, calls an LLM with a strict JSON schema (`amount, payee, ref, date, status, verdict, tells[], safeActions[]`), deterministic rules override the model for known killers (collect request, PIN/OTP ask, “scan to receive”).
-- New “Proof Checker” tab in the app: paste receipt + bank SMS → verdict card; labelled “offline rule check” when the model is unavailable (never a fake “AI” answer).
-- In-game **AI Check**: limited (e.g. 3/shift) button that asks the live model to interpret the current receipt vs ledger; disabled/labelled if no key.
-- Provider: user-supplied free Gemini/Groq key as a Vercel env var; keyless fallback = deterministic rule engine + clear label. (Pollinations anonymous is 1 req / 45 s per IP — caching only.)
-- Eval set: 30 labelled real-world-style messages, report real accuracy + rule-vs-LLM disagreements in README.
+**Outputs — shipped**
+- `api/verify.js` (single Vercel serverless function, `maxDuration: 30`): POST only (405 otherwise), input validation (400), size caps (413), 30 requests/min/IP (429), 5-minute in-memory cache, no logging or storage of bodies, Gemini key read from server env `GEMINI_API_KEY`.
+- `api/_lib/verify-core.js`: text sanitizer, amount/ref/UPI/date extraction with balance masking, deterministic `ruleAssess()` guardrail for collect requests, PIN/OTP/QR asks, wrong payee, stale dates, ref mismatch, pending, underpay, missing credit and screenshot-only; strict `RESPONSE_SCHEMA` (9 verdicts, issues, safeActions, confidence, headline, summary) and `GAME_SCHEMA`; prompt fencing of untrusted text; `mergeVerdicts()` where decisive rules always win and model wording/issues/actions are used only when the model's verdict agrees.
+- `api/_lib/gemini.js`: 4-model fast pool (`gemini-3.1-flash-lite`, `gemini-3.5-flash-lite`, `gemini-flash-lite-latest`, `gemini-3-flash-preview`), 6.5 s per-attempt cap inside a 9 s budget, 12 s cooldown on 429, 8 s cooldown on 5xx, immediate stop on 400/401/403, JSON validation. `GEMINI_MODEL` / `GEMINI_MODELS` override.
+- `api/_lib/pipeline.js`: `runVerify` (receipt mode) and `runGameCheck` (game mode); game-mode action derived from verdict, never trusted from the model; `suggestion: null` + `llmError` when unavailable so the client can fall back locally.
+- **Proof Checker tab** (`#checker`): paste receipt + bank credit SMS (+ optional bill and own UPI), 10 one-tap samples (genuine, perfect fake, screenshot only, underpaid, pending, collect request, wrong payee, stale replay, OTP/PIN scam, prompt injection); verdict card with badge, confidence bar, headline, summary, guardrail-override notice, issues, safe actions, extracted fields, engine/model/latency badge and copy-verdict; empty state explains the pipeline; busy scan state; error state; stale-response protection (newest check wins); mobile scroll-into-view.
+- **In-game AI Second Opinion**: 3 hints per shift via `mode: "game"`; suggestion labelled with model, confidence and latency; honest fallback labelled “Offline rule check” with the server's `llmError` when available; request-generation token drops late answers after a decision, navigation or new shift; clock keeps running.
+- **Eval set** (`eval/cases.mjs`): 39 labelled real-world-style cases in 9 groups; `test-verify.mjs` runs 27 offline unit/security checks plus a 39-case offline rule eval, and `--live` runs paced live receipt + 30-customer game evals writing `eval/live-results.json` and `eval/live-game-results.json`.
 
-**Exit test:** `curl` the API with 5 canonical inputs (genuine credit, fake screenshot, collect request, pending, underpay) → correct structured verdicts; offline mode shows the honest label; eval numbers printed in README.
+**Exit test:** live `/api/verify` returns correct structured verdicts for genuine, fake, collect, pending and underpay inputs; offline shows the honest label; eval numbers printed by `test-verify.mjs --live` and recorded in README.
 
-**Status:** ⏳ Pending (not yet built — README states this honestly).
+**Status:** ✅ Done — live on production. Results:
+
+- Offline rule eval: **39/39**; offline unit checks: **27/27**.
+- Live receipt eval (39 cases, 22 Dec 2026): **38/39 (97.4%)**, 34/39 answered by Gemini + rules (previously 10/39 before the model pool/cooldowns), 1 live guardrail override (`sta-01`: Gemini said GENUINE, rules forced STALE_REPLAY); the single miss is `gen-07`, a credit-SMS-only input where Gemini answered UNVERIFIED and the cautious rule fallback says GENUINE at 68%.
+- Live game-mode second opinion (30 customers): **27/30 (90.0%)** verdict and action accuracy; all 27 answers returned were correct, the 3 misses were no-response timeouts (`llmError: "timeout"`), which the client fills with the labelled local rule fallback.
+- Raw runs: `eval/live-results.json`, `eval/live-game-results.json`; summary table in README “Test & eval evidence”.
 
 ---
 
@@ -103,13 +111,13 @@ Each stage has a **goal**, **outputs**, **exit test**, and **status**. Stages ar
 **Goal:** make the craft legible to judges in under 60 seconds.
 
 **Outputs**
-- README with: live URL, screenshots, rules table, architecture diagram (text), invariant results, AI eval results, what's real vs planned.
-- Micro-polish: receipt “tear” detail, soundbox chime cue on real credit (optional), share-card text.
-- Cross-device check at 360 / 390 / 768 / 1280 px.
+- `README.md` rewritten: live URL, screenshots, rules table, Proof Checker pipeline, model reliability notes, eval evidence, files, controls, honest “not done” list.
+- `scripts/e2e.mjs`: dependency-free headless-Chrome (CDP) run against the live URL covering desktop + 390 px home, Proof Checker flows (fake, injection, genuine, rapid taps), mobile checker, mobile game, full 30-customer shift with Ask AI, debrief and zero console errors; writes 10 screenshots to `docs/screenshots/`.
+- Fixed during review: guardrail merge no longer leaks model summary/issues/actions when rules override the model; in-game AI stale-response token + honest fallback error; Proof Checker stale-response token; mobile ledger assertion; meta/OG description; security headers.
 
-**Exit test:** README claims are all reproducible by a stranger with the listed commands; no claim exceeds what is deployed.
+**Exit test:** every README claim is reproducible by a stranger with the listed commands; no claim exceeds what is deployed.
 
-**Status:** ⏳ README + plan written; polish pending.
+**Status:** ✅ Done. Verification at 1280 px and 390 px; screenshots regenerated from the live site.
 
 ---
 
@@ -118,13 +126,18 @@ Each stage has a **goal**, **outputs**, **exit test**, and **status**. Stages ar
 **Goal:** submit before 18:00 IST with a 60–90 s video and a gallery entry.
 
 **Outputs**
-- **Demo video (60–90 s):** 0–10 s hook (“The screenshot says paid. The soundbox says nothing.”), 10–35 s one fake caught on camera, 35–50 s one honest served + one wrong payee, 50–70 s debrief + adaptive shift, 70–80 s the real-world checklist.
-- **Devpost copy:** tagline, inspiration, what it does, how we built it (engine, rule engine, invariants, 2D DOM stack), challenges, accomplishments (10,020-case invariant pass), what's next (AI proof checker), built with.
-- **Gallery:** screenshots (home, shift with a fake, feedback, debrief), video link, repo link, live URL.
+- **Demo video (60–90 s) shot list:**
+  - 0–10 s: hook — “The screenshot says paid. The soundbox says nothing.” Home screen over the shoulder.
+  - 10–30 s: Proof Checker — tap **Perfect fake**, show the guardrail + Gemini verdict; tap **Prompt injection** and show it still says Not credited.
+  - 30–45 s: back to the stall — one fake caught, one honest served, press **Ask AI** once on a tricky customer.
+  - 45–65 s: one wrong-payee or collect request and the feedback tell; finish the shift → debrief with per-pattern bars.
+  - 65–80 s: the 5-second real-counter checklist + live URL on screen.
+- **Devpost copy:** refreshed to describe the shipped Proof Checker, in-game AI, model-reliability work and eval evidence (replaces the earlier “what's next” placeholder; video link must point to the real upload, not a placeholder).
+- **Gallery:** screenshots in `docs/screenshots/` (home, checker fake/genuine/mobile, stall, Ask AI, debrief), repo link, live URL.
 
-**Exit test:** Devpost submission confirmed; live URL, repo and video all load logged-out; deadline met.
+**Exit test:** Devpost submission confirmed by the builder; live URL, repo and video all load logged-out.
 
-**Status:** ⏳ Pending.
+**Status:** ⏳ Builder-owned — demo video upload and final Devpost submission are completed by the account owner (not done from this repo workspace).
 
 ---
 
@@ -134,22 +147,27 @@ Each stage has a **goal**, **outputs**, **exit test**, and **status**. Stages ar
 cd ~/awaaz
 
 node test-engine.mjs                 # invariants (10,020 cases)
-python3 -m http.server 5173          # local preview
+node test-verify.mjs                 # 27 unit/security checks + offline 39-case eval
+node test-verify.mjs --live          # + paced live Gemini receipt & game evals
+python3 -m http.server 5173          # game-only local preview
+npx vercel dev                       # full local stack incl. /api/verify
 vercel deploy --prod --yes           # production deploy
+node scripts/e2e.mjs                 # live headless-Chrome run + screenshots
 git add -A && git commit -m "..." && git push   # source of truth
 
 # after deploy: verify
-curl -s -o /dev/null -w "%{http_code}\n" https://<production-url>
-gh repo view j4yop/awaaz --web
+curl -s -o /dev/null -w "%{http_code}\n" https://awaaz-umber.vercel.app/
+curl -s https://awaaz-umber.vercel.app/api/verify -o /dev/null -w "%{http_code}\n"   # 405 (POST only)
 ```
 
-## Risk register
+## Risk register (final)
 
-| Risk | Mitigation |
+| Risk | What was done |
 |---|---|
-| Deadline is minutes away | Ship the tested static game + repo + copy first; AI checker only claimed as “planned” unless actually deployed |
-| AI provider rate limit / no key | Rules-first deterministic engine; label fallback honestly; never fake AI output |
-| Mobile ledger too small | Scrollable soundbox panel; newest credits on top; 2-column reference rows tested at 360 px |
-| Ambiguous cases | Invariant suite proves every case decidable from visible state; 100% agreement over 10,020 cases |
-| Judge confusion about the name | Subtitle “Awaaz aayi? Phir chai.” + English explanation on the home lede and Devpost first line |
-| Vercel URL collision | Use the URL Vercel assigns (`awaaz-game.vercel.app` or similar); only link the deployed production URL |
+| Deadline minutes away | Shipped the tested static game + deploy first; added AI in a separate serverless layer so a model outage cannot break the game |
+| AI provider rate limit / no key | Multi-model pool + cooldowns + timeouts; rules-first guardrail; fallbacks labelled “Rule fallback · AI unavailable” / “Offline rule check”; never fakes AI output |
+| Model disagrees with rules / prompt injection | Rules override the model; model summary/issues/actions discarded when overridden; untrusted text fenced; schema pinned; unit + live eval cases for injection |
+| Stale async UI updates | Request tokens in the checker and in-game AI drop outdated responses |
+| Mobile ledger too small / overflow | Scrollable soundbox panel, newest credits on top; 390 px e2e overflow checks; sticky action dock with opaque fade |
+| Ambiguous cases | Invariant suite proves every game case decidable from visible state; receipt eval set includes unverified and partial-proof cases |
+| Vercel URL collision | Used the production alias Vercel assigned (`awaaz-umber.vercel.app`); only that URL is linked |

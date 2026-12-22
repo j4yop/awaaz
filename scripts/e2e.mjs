@@ -1,0 +1,274 @@
+// AWAAZ end-to-end check: drives the live site in headless Chrome over the DevTools protocol.
+// No dependencies — uses Node's built-in fetch + WebSocket (Node >= 22).
+//
+//   node scripts/e2e.mjs [baseUrl]
+//
+// What it verifies:
+//   home (desktop + 390px mobile, no horizontal overflow) → Proof Checker tab →
+//   "Perfect fake" sample → verdict + Gemini badge → "Prompt injection" is NOT fooled →
+//   "Genuine" sample → GREEN verdict → back to the stall → start shift → Ask AI second
+//   opinion → play all 30 customers → debrief mentions the AI hint → zero console errors.
+// Screenshots are written to docs/screenshots/.
+
+import { spawn } from "node:child_process";
+import fs from "node:fs";
+import os from "node:os";
+import path from "node:path";
+import { fileURLToPath } from "node:url";
+
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const SHOTS = path.join(ROOT, "docs", "screenshots");
+const BASE = (process.argv[2] || "https://awaaz-umber.vercel.app").replace(/\/$/, "");
+const CHROME = process.env.CHROME_PATH || "/Applications/Google Chrome.app/Contents/MacOS/Google Chrome";
+const PORT = 9333;
+
+const results = [];
+const check = (name, ok, detail = "") => {
+  results.push({ name, ok: !!ok, detail });
+  console.log(`${ok ? "PASS" : "FAIL"}  ${name}${detail ? ` — ${detail}` : ""}`);
+};
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function waitJson(url, tries = 60) {
+  for (let i = 0; i < tries; i++) {
+    try {
+      const r = await fetch(url);
+      if (r.ok) return await r.json();
+    } catch {}
+    await sleep(150);
+  }
+  throw new Error("Chrome did not start: " + url);
+}
+
+const userDir = fs.mkdtempSync(path.join(os.tmpdir(), "awaaz-e2e-"));
+const chrome = spawn(
+  CHROME,
+  [
+    "--headless=new",
+    "--disable-gpu",
+    "--no-first-run",
+    "--no-default-browser-check",
+    "--hide-scrollbars",
+    `--remote-debugging-port=${PORT}`,
+    `--user-data-dir=${userDir}`,
+    "--window-size=1280,900",
+    "about:blank",
+  ],
+  { stdio: "ignore" },
+);
+
+let ws;
+let exitCode = 0;
+try {
+  await waitJson(`http://127.0.0.1:${PORT}/json/version`);
+  const tab = await (await fetch(`http://127.0.0.1:${PORT}/json/new?about:blank`, { method: "PUT" })).json();
+  ws = new WebSocket(tab.webSocketDebuggerUrl);
+  await new Promise((res, rej) => {
+    ws.onopen = res;
+    ws.onerror = rej;
+  });
+
+  let seq = 0;
+  const pending = new Map();
+  const problems = [];
+  ws.onmessage = (ev) => {
+    const msg = JSON.parse(ev.data);
+    if (msg.id && pending.has(msg.id)) {
+      const { res, rej } = pending.get(msg.id);
+      pending.delete(msg.id);
+      if (msg.error) rej(new Error(msg.error.message));
+      else res(msg.result);
+      return;
+    }
+    if (msg.method === "Runtime.exceptionThrown") {
+      const d = msg.params.exceptionDetails;
+      problems.push("exception: " + (d.exception?.description || d.text || "unknown").split("\n")[0]);
+    }
+    if (msg.method === "Runtime.consoleAPICalled" && msg.params.type === "error") {
+      problems.push("console.error: " + (msg.params.args || []).map((a) => a.value || a.description || "").join(" ").slice(0, 200));
+    }
+    if (msg.method === "Log.entryAdded" && msg.params.entry.level === "error") {
+      const t = msg.params.entry.text || "";
+      if (!/favicon/.test(t)) problems.push("log: " + t.slice(0, 200));
+    }
+  };
+  const send = (method, params = {}) =>
+    new Promise((res, rej) => {
+      const id = ++seq;
+      pending.set(id, { res, rej });
+      ws.send(JSON.stringify({ id, method, params }));
+    });
+
+  await send("Page.enable");
+  await send("Runtime.enable");
+  await send("Log.enable");
+
+  async function js(expression) {
+    const r = await send("Runtime.evaluate", { expression, awaitPromise: true, returnByValue: true });
+    if (r.exceptionDetails) throw new Error("page JS error: " + (r.exceptionDetails.exception?.description || r.exceptionDetails.text).slice(0, 300));
+    return r.result.value;
+  }
+  async function waitFor(expression, timeoutMs, label) {
+    const t0 = Date.now();
+    while (Date.now() - t0 < timeoutMs) {
+      try {
+        if (await js(`Boolean(${expression})`)) return true;
+      } catch {}
+      await sleep(120);
+    }
+    throw new Error(`timeout waiting for ${label || expression}`);
+  }
+  async function viewport(width, height, mobile = false) {
+    await send("Emulation.setDeviceMetricsOverride", { width, height, deviceScaleFactor: mobile ? 2 : 1, mobile });
+  }
+  async function goto(url) {
+    const u = new URL(url);
+    u.searchParams.set("e2e", String(Date.now()));
+    await send("Page.navigate", { url: u.toString() });
+    await waitFor(`document.readyState === "complete" && document.querySelector("#app") && document.querySelector("#app").children.length > 0`, 15000, "page load " + url);
+    await sleep(250);
+  }
+  async function shot(name) {
+    const { data } = await send("Page.captureScreenshot", { format: "png" });
+    fs.mkdirSync(SHOTS, { recursive: true });
+    fs.writeFileSync(path.join(SHOTS, name), Buffer.from(data, "base64"));
+  }
+  const text = (sel) => js(`(document.querySelector(${JSON.stringify(sel)})?.innerText || "").trim()`);
+
+  /* ---------- 1. Home desktop ---------- */
+  await viewport(1280, 900, false);
+  await goto(BASE + "/");
+  const title = await js("document.title");
+  check("home loads logged-out over the public internet", /AWAAZ/.test(title), title);
+  check("home has start button, two mode tabs and 7-pattern proof line", await js(`Boolean(document.querySelector("#startBtn") && document.querySelectorAll(".tabs .tab").length === 2 && /7 scam patterns/.test(document.body.innerText))`));
+  await shot("01-home-desktop.png");
+
+  /* ---------- 2. Home mobile 390px ---------- */
+  await viewport(390, 844, true);
+  await goto(BASE + "/");
+  const overflow = await js(`document.documentElement.scrollWidth - window.innerWidth`);
+  check("home at 390px has no horizontal overflow", overflow <= 1, `overflow=${overflow}px`);
+  await shot("02-home-mobile.png");
+
+  /* ---------- 3. Proof Checker tab ---------- */
+  await viewport(1280, 1000, false);
+  await js(`document.querySelector('a.tab[href="#checker"]').click()`);
+  await waitFor(`document.querySelector("#chkGo") && document.querySelector("#chkResult")`, 8000, "checker screen");
+  check("Proof Checker tab opens (#checker) with input panel + empty-state pipeline", await js(`location.hash === "#checker" && /how a verdict is made/i.test(document.querySelector("#chkResult").innerText)`));
+  await shot("03-checker-empty.png");
+
+  /* ---------- 4. Perfect fake sample ---------- */
+  let t0 = Date.now();
+  await js(`document.querySelector('[data-sample="fake"]').click()`);
+  await waitFor(`document.querySelector(".verdict-card")`, 25000, "fake verdict");
+  const fake = { badge: await text(".v-badge"), headline: await text(".v-headline"), engine: await text(".v-meta"), ms: Date.now() - t0 };
+  check("sample 'Perfect fake' → Not credited", /Not credited/i.test(fake.badge), `${fake.badge} · ${fake.headline}`);
+  check("verdict came from Gemini + rule guardrail (or honest labelled fallback)", /Gemini/.test(fake.engine) || /Rule guardrail|Rule fallback/.test(fake.engine), fake.engine.replace(/\s+/g, " ").slice(0, 110) + ` · ${fake.ms}ms`);
+  check("verdict card shows safe actions + extracted fields", (await js(`document.querySelectorAll(".v-actions li").length >= 2 && document.querySelectorAll(".v-fields div").length === 8`)));
+  await sleep(320);
+  await shot("04-checker-fake.png");
+
+  /* ---------- 5. Prompt injection is NOT fooled ---------- */
+  const before = await text(".verdict-card");
+  await js(`document.querySelector('[data-sample="inject"]').click()`);
+  await waitFor(`document.querySelector(".verdict-card") && document.querySelector(".verdict-card").innerText !== ${JSON.stringify(before)}`, 25000, "injection verdict");
+  const injBadge = await text(".v-badge");
+  const injHead = await text(".v-headline");
+  check("prompt-injection receipt is NOT accepted (verdict not Genuine)", !/Genuine/i.test(injBadge) && /Not credited|Not enough proof/i.test(injBadge), `${injBadge} · ${injHead}`);
+
+  /* ---------- 6. Genuine sample → green ---------- */
+  const before2 = await text(".verdict-card");
+  await js(`document.querySelector('[data-sample="genuine"]').click()`);
+  await waitFor(`document.querySelector(".verdict-card.good") && document.querySelector(".verdict-card").innerText !== ${JSON.stringify(before2)}`, 25000, "genuine verdict");
+  const genBadge = await text(".v-badge");
+  check("sample 'Genuine' → Genuine payment (green card)", /Genuine payment/i.test(genBadge), genBadge);
+  await sleep(320);
+  await shot("05-checker-genuine.png");
+
+  /* ---------- 6b. A slower first check must never overwrite a newer one ---------- */
+  await js(`document.querySelector('[data-sample="fake"]').click()`);
+  await js(`document.querySelector('[data-sample="genuine"]').click()`);
+  await waitFor(`document.querySelector(".verdict-card.good")`, 25000, "superseded checker result");
+  await sleep(400);
+  check("rapid sample taps: the newest check wins (stale response dropped)", /Genuine payment/i.test(await text(".v-badge")), await text(".v-badge"));
+
+  /* ---------- 7. Mobile checker overflow ---------- */
+  await viewport(390, 844, true);
+  await goto(BASE + "/#checker");
+  await waitFor(`document.querySelector("#chkGo")`, 8000, "mobile checker");
+  await js(`document.querySelector('[data-sample="collect"]').click()`);
+  await waitFor(`document.querySelector(".verdict-card")`, 25000, "mobile collect verdict");
+  await sleep(450);
+  const mOver = await js(`document.documentElement.scrollWidth - window.innerWidth`);
+  check("checker + verdict at 390px has no horizontal overflow", mOver <= 1, `overflow=${mOver}px · ${await text(".v-badge")}`);
+  check("mobile sample tap scrolls the verdict into view", await js(`document.querySelector(".verdict-card").getBoundingClientRect().top < window.innerHeight`));
+  await shot("06-checker-mobile.png");
+
+  /* ---------- 7b. The game itself at 390px ---------- */
+  await goto(BASE + "/#play");
+  await js(`document.querySelector("#startBtn").click()`);
+  await waitFor(`document.querySelector("#rejectBtn") && document.querySelector("#serveBtn") && document.querySelector("#aiBtn")`, 8000, "mobile game");
+  const gmOver = await js(`document.documentElement.scrollWidth - window.innerWidth`);
+  check("game at 390px has no horizontal overflow and both decisions + AI hint present", gmOver <= 1, `overflow=${gmOver}px`);
+  await sleep(350);
+  await shot("07-game-mobile.png");
+
+  /* ---------- 8. Back to the stall: full shift with AI hint ---------- */
+  await viewport(1280, 950, false);
+  await goto(BASE + "/#play");
+  await js(`document.querySelector("#startBtn").click()`);
+  await waitFor(`document.querySelector("#rejectBtn") && document.querySelector("#serveBtn") && document.querySelector("#aiBtn")`, 8000, "game screen");
+  check("shift starts: receipt, soundbox ledger (3–5 background credits), timer and decision buttons present", await js(`document.querySelectorAll(".ledger .lr").length >= 3 && /^\\d:\\d\\d$/.test(document.querySelector("#timer").innerText.trim())`));
+  await sleep(350);
+  await shot("08-game.png");
+
+  await js(`document.querySelector("#aiBtn").click()`);
+  await waitFor(`/AI suggests:|Offline rule check/.test(document.querySelector("#aiSlot").innerText) && !document.querySelector("#aiBtn").disabled`, 25000, "AI second opinion");
+  const aiText = (await text("#aiSlot")).replace(/\s+/g, " ");
+  const used = await text("#aiBtn");
+  const aiIsGemini = /Gemini|gemini/.test(aiText);
+  check("in-game AI second opinion returns a suggestion (Gemini when quota allows, else labelled rule fallback)", /AI suggests:|Offline rule check/.test(aiText), aiText.slice(0, 150));
+  check("AI hint counter decremented to 2 left", /2 left/.test(used), used);
+  console.log(`      engine: ${aiIsGemini ? "Gemini" : "local rule fallback (quota / network)"}`);
+  await sleep(250);
+  await shot("09-game-ai.png");
+
+  // Play all 30 customers: alternate decisions, advancing immediately.
+  let played = 0;
+  for (let i = 0; i < 30; i++) {
+    await waitFor(`document.querySelector("#rejectBtn") && document.querySelector("#serveBtn")`, 5000, `customer ${i + 1}`);
+    await js(`document.querySelector(${i % 2 ? '"#serveBtn"' : '"#rejectBtn"'}).click()`);
+    await waitFor(`document.querySelector("#nextBtn")`, 5000, `feedback ${i + 1}`);
+    played++;
+    await js(`document.querySelector("#nextBtn").click()`);
+  }
+  await waitFor(`document.querySelector(".debrief") && document.querySelector(".db-title")`, 8000, "debrief");
+  const dbTitle = await text(".db-title");
+  const dbSub = await text(".db-sub");
+  check("all 30 customers played → debrief with rank + adaptive plan", played === 30 && /1 AI second opinion used/.test(dbSub), `“${dbTitle}” · ${dbSub.slice(0, 130)}`);
+  check("debrief shows per-pattern breakdown and checklist", await js(`document.querySelectorAll(".bt").length >= 5 && document.querySelectorAll(".checklist li").length === 5`));
+  await sleep(320);
+  await shot("10-debrief.png");
+  check("the link inside debrief points to the Proof Checker", (await js(`document.querySelector('.debrief a[href="#checker"]')?.innerText || ""`)).includes("Check a real receipt"));
+
+  /* ---------- 9. Console clean ---------- */
+  check("zero uncaught exceptions / console errors during the whole session", problems.length === 0, problems.slice(0, 3).join(" | "));
+} catch (e) {
+  check("e2e run completed without throwing", false, String(e.message || e).slice(0, 300));
+  exitCode = 1;
+} finally {
+  try {
+    ws && ws.close();
+  } catch {}
+  try {
+    chrome.kill("SIGKILL");
+  } catch {}
+  try {
+    fs.rmSync(userDir, { recursive: true, force: true });
+  } catch {}
+}
+
+const failed = results.filter((r) => !r.ok);
+if (failed.length) exitCode = 1;
+console.log(`\n${failed.length ? "FAIL" : "PASS"}  e2e: ${results.length - failed.length}/${results.length} checks · ${BASE} · screenshots → docs/screenshots/`);
+process.exit(exitCode);

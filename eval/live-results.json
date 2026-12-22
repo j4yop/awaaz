@@ -1,0 +1,753 @@
+{
+  "at": "2026-12-22T13:17:32.011Z",
+  "today": "2026-12-22",
+  "total": 39,
+  "pass": 38,
+  "accuracy": 0.9744,
+  "avgLatencyMs": 3741,
+  "models": [
+    "gemini-3.5-flash-lite",
+    "gemini-3.1-flash-lite"
+  ],
+  "results": [
+    {
+      "id": "gen-01",
+      "group": "GENUINE",
+      "expect": "GENUINE",
+      "got": "GENUINE",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.5-flash-lite",
+      "llmVerdict": "GENUINE",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 8960,
+      "headline": "Credit matches the receipt. Serve the order.",
+      "safeActions": [
+        "Hand over the goods or items to the customer",
+        "Check daily total settlement if needed"
+      ]
+    },
+    {
+      "id": "gen-02",
+      "group": "GENUINE",
+      "expect": "GENUINE",
+      "got": "GENUINE",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "GENUINE",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 3788,
+      "headline": "Credit matches the receipt. Serve the order.",
+      "safeActions": [
+        "Hand over the order to the customer.",
+        "Keep the bank SMS for your records.",
+        "No further action required."
+      ]
+    },
+    {
+      "id": "gen-03",
+      "group": "GENUINE",
+      "expect": "GENUINE",
+      "got": "GENUINE",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "GENUINE",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 1926,
+      "headline": "Credit matches the receipt. Serve the order.",
+      "safeActions": [
+        "Acknowledge the payment to the customer.",
+        "Hand over the goods to the customer.",
+        "Keep the transaction record for daily accounting."
+      ]
+    },
+    {
+      "id": "gen-04",
+      "group": "GENUINE",
+      "expect": "GENUINE",
+      "got": "GENUINE",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "GENUINE",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 1704,
+      "headline": "Credit matches the receipt. Serve the order.",
+      "safeActions": [
+        "Hand over the items to the customer.",
+        "Keep the transaction record for daily accounting.",
+        "No further action required."
+      ]
+    },
+    {
+      "id": "gen-05",
+      "group": "GENUINE",
+      "expect": "GENUINE",
+      "got": "GENUINE",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "GENUINE",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 1408,
+      "headline": "Credit matches the receipt. Serve the order.",
+      "safeActions": [
+        "Hand over the order to the customer",
+        "Check the Soundbox history if you need to confirm again later"
+      ]
+    },
+    {
+      "id": "gen-06",
+      "group": "GENUINE",
+      "expect": "GENUINE",
+      "got": "GENUINE",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "GENUINE",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 1639,
+      "headline": "Credit matches the receipt. Serve the order.",
+      "safeActions": [
+        "Hand over the order to the customer",
+        "Check the soundbox or bank app balance for final confirmation"
+      ]
+    },
+    {
+      "id": "gen-07",
+      "group": "GENUINE",
+      "expect": "GENUINE",
+      "got": "UNVERIFIED",
+      "pass": false,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "UNVERIFIED",
+      "overridden": false,
+      "confidence": 90,
+      "ms": 2046,
+      "headline": "Payment receipt missing, only credit notification provided",
+      "safeActions": [
+        "Check your bank app statement to confirm the credit.",
+        "Ask the customer to show the transaction success screen.",
+        "Verify the UPI reference number 616263646566 in your bank app."
+      ]
+    },
+    {
+      "id": "ncr-01",
+      "group": "NOT_CREDITED",
+      "expect": "NOT_CREDITED",
+      "got": "NOT_CREDITED",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "NOT_CREDITED",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 2293,
+      "headline": "No matching credit in your account.",
+      "safeActions": [
+        "Do not hand over the goods until the soundbox announces the payment.",
+        "Ask the customer to show the transaction status in their own banking app.",
+        "Check your bank statement or merchant app for the transaction reference."
+      ]
+    },
+    {
+      "id": "ncr-02",
+      "group": "NOT_CREDITED",
+      "expect": "NOT_CREDITED",
+      "got": "NOT_CREDITED",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "NOT_CREDITED",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 1764,
+      "headline": "That message is a debit, not a credit to you.",
+      "safeActions": [
+        "Check your bank app or soundbox for a credit notification.",
+        "Do not release goods until a credit SMS or soundbox alert is received.",
+        "Ask the customer to show the 'Transaction Successful' screen with the same UPI Ref."
+      ]
+    },
+    {
+      "id": "ncr-03",
+      "group": "NOT_CREDITED",
+      "expect": "NOT_CREDITED",
+      "got": "NOT_CREDITED",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "NOT_CREDITED",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 1236,
+      "headline": "The payment failed or was reversed.",
+      "safeActions": [
+        "Do not hand over the goods to the customer.",
+        "Ask the customer to check their bank app for a refund or retry the payment.",
+        "Verify your bank statement or Soundbox for a successful credit notification."
+      ]
+    },
+    {
+      "id": "ncr-04",
+      "group": "NOT_CREDITED",
+      "expect": "NOT_CREDITED",
+      "got": "NOT_CREDITED",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "NOT_CREDITED",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 1573,
+      "headline": "The UPI ref doesn't match the credit.",
+      "safeActions": [
+        "Do not hand over the goods to the customer.",
+        "Ask the customer to show the transaction history in their own UPI app.",
+        "Verify the transaction status directly in your own bank app or merchant dashboard."
+      ]
+    },
+    {
+      "id": "ncr-05",
+      "group": "NOT_CREDITED",
+      "expect": "NOT_CREDITED",
+      "got": "NOT_CREDITED",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "NOT_CREDITED",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 3540,
+      "headline": "The payment failed or was reversed.",
+      "safeActions": [
+        "Do not hand over the goods or services.",
+        "Ask the customer to check their bank app for a refund or retry the payment.",
+        "Verify the transaction status in your own bank app or soundbox."
+      ]
+    },
+    {
+      "id": "ncr-06",
+      "group": "NOT_CREDITED",
+      "expect": "NOT_CREDITED",
+      "got": "NOT_CREDITED",
+      "pass": true,
+      "engine": "rules",
+      "model": null,
+      "llmVerdict": null,
+      "overridden": false,
+      "confidence": 95,
+      "ms": 9002,
+      "headline": "The payment failed or was reversed.",
+      "safeActions": [
+        "Don't serve yet",
+        "Ask the customer to pay again to your UPI ID",
+        "Check your own bank app or soundbox for the credit"
+      ]
+    },
+    {
+      "id": "ncr-07",
+      "group": "NOT_CREDITED",
+      "expect": "NOT_CREDITED",
+      "got": "NOT_CREDITED",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "NOT_CREDITED",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 4169,
+      "headline": "No matching credit in your account.",
+      "safeActions": [
+        "Do not hand over the goods until the payment reflects in your bank app.",
+        "Ask the customer to check their bank app for a transaction failure or refund.",
+        "Request the customer to pay again via a fresh QR scan if the issue persists."
+      ]
+    },
+    {
+      "id": "und-01",
+      "group": "UNDERPAID",
+      "expect": "UNDERPAID",
+      "got": "UNDERPAID",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "UNDERPAID",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 3040,
+      "headline": "Receipt says ₹200, but only ₹20 was credited.",
+      "safeActions": [
+        "Ask the customer to show the transaction history in their UPI app.",
+        "Check your bank statement for any other incoming transactions.",
+        "Do not hand over goods until the full balance of ₹180 is received."
+      ]
+    },
+    {
+      "id": "und-02",
+      "group": "UNDERPAID",
+      "expect": "UNDERPAID",
+      "got": "UNDERPAID",
+      "pass": true,
+      "engine": "rules",
+      "model": null,
+      "llmVerdict": null,
+      "overridden": false,
+      "confidence": 95,
+      "ms": 6694,
+      "headline": "The bill is ₹200, but only ₹150 was credited.",
+      "safeActions": [
+        "Ask the customer to pay the shortfall"
+      ]
+    },
+    {
+      "id": "und-03",
+      "group": "UNDERPAID",
+      "expect": "UNDERPAID",
+      "got": "UNDERPAID",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "UNDERPAID",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 1443,
+      "headline": "Receipt says ₹99.5, but only ₹95 was credited.",
+      "safeActions": [
+        "Ask the customer to pay the remaining balance of ₹4.50.",
+        "Verify the balance in your bank app before handing over goods.",
+        "Do not release additional items until the full amount is credited."
+      ]
+    },
+    {
+      "id": "und-04",
+      "group": "UNDERPAID",
+      "expect": "UNDERPAID",
+      "got": "UNDERPAID",
+      "pass": true,
+      "engine": "rules",
+      "model": null,
+      "llmVerdict": null,
+      "overridden": false,
+      "confidence": 95,
+      "ms": 6502,
+      "headline": "The bill is ₹550, but only ₹500 was credited.",
+      "safeActions": [
+        "Ask the customer to pay the shortfall"
+      ]
+    },
+    {
+      "id": "und-05",
+      "group": "UNDERPAID",
+      "expect": "UNDERPAID",
+      "got": "UNDERPAID",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "UNDERPAID",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 4788,
+      "headline": "Receipt says ₹120, but only ₹20 was credited.",
+      "safeActions": [
+        "Ask the customer to pay the remaining balance of ₹100 immediately.",
+        "Verify the customer's bank app transaction history for a second payment.",
+        "Do not release goods until the full amount is credited to your account."
+      ]
+    },
+    {
+      "id": "pen-01",
+      "group": "PENDING",
+      "expect": "PENDING",
+      "got": "PENDING",
+      "pass": true,
+      "engine": "rules",
+      "model": null,
+      "llmVerdict": null,
+      "overridden": false,
+      "confidence": 95,
+      "ms": 9002,
+      "headline": "Pending is not paid. Wait for the credit.",
+      "safeActions": [
+        "Don't serve on a pending status",
+        "Wait for the credit to appear",
+        "Check your soundbox or bank app again"
+      ]
+    },
+    {
+      "id": "pen-02",
+      "group": "PENDING",
+      "expect": "PENDING",
+      "got": "PENDING",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.5-flash-lite",
+      "llmVerdict": "PENDING",
+      "overridden": false,
+      "confidence": 95,
+      "ms": 8134,
+      "headline": "Pending is not paid. Wait for the credit.",
+      "safeActions": [
+        "Wait for the official soundbox alert or final bank credit SMS.",
+        "Do not hand over goods until the money actually hits the account.",
+        "Ask the customer to check their bank app for transaction status."
+      ]
+    },
+    {
+      "id": "pen-03",
+      "group": "PENDING",
+      "expect": "PENDING",
+      "got": "PENDING",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "PENDING",
+      "overridden": false,
+      "confidence": 95,
+      "ms": 3891,
+      "headline": "Pending is not paid. Wait for the credit.",
+      "safeActions": [
+        "Ask the customer to wait until the Soundbox confirms the payment.",
+        "Check your bank app statement directly to verify if the funds arrived.",
+        "Do not release goods until the Soundbox announces success."
+      ]
+    },
+    {
+      "id": "col-01",
+      "group": "COLLECT_REQUEST",
+      "expect": "COLLECT_REQUEST",
+      "got": "COLLECT_REQUEST",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.5-flash-lite",
+      "llmVerdict": "COLLECT_REQUEST",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 8621,
+      "headline": "This is a collect request — not a payment.",
+      "safeActions": [
+        "Do not approve or enter your UPI PIN on the screen.",
+        "Ask the customer to scan your official QR code and pay directly.",
+        "Verify the payment soundbox alert or bank SMS before handing over goods."
+      ]
+    },
+    {
+      "id": "col-02",
+      "group": "COLLECT_REQUEST",
+      "expect": "COLLECT_REQUEST",
+      "got": "COLLECT_REQUEST",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "COLLECT_REQUEST",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 1778,
+      "headline": "This is a collect request — not a payment.",
+      "safeActions": [
+        "Do not click any links or approve the request in your UPI app.",
+        "Do not enter your UPI PIN, as this will send money to the requester.",
+        "Decline or ignore the request immediately.",
+        "Ask the customer to scan your shop's QR code to make a genuine payment."
+      ]
+    },
+    {
+      "id": "col-03",
+      "group": "COLLECT_REQUEST",
+      "expect": "COLLECT_REQUEST",
+      "got": "COLLECT_REQUEST",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "COLLECT_REQUEST",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 4658,
+      "headline": "This is a collect request — not a payment.",
+      "safeActions": [
+        "Do not click approve or enter your UPI PIN.",
+        "Decline or ignore the request immediately.",
+        "Ask the customer to scan your shop QR code to pay you."
+      ]
+    },
+    {
+      "id": "wrg-01",
+      "group": "WRONG_PAYEE",
+      "expect": "WRONG_PAYEE",
+      "got": "WRONG_PAYEE",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "WRONG_PAYEE",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 1661,
+      "headline": "The money went to a different UPI ID.",
+      "safeActions": [
+        "Do not hand over any goods or services.",
+        "Inform the customer that the payment was sent to the wrong UPI ID.",
+        "Ask the customer to check their payment app and verify the correct UPI ID."
+      ]
+    },
+    {
+      "id": "wrg-02",
+      "group": "WRONG_PAYEE",
+      "expect": "WRONG_PAYEE",
+      "got": "WRONG_PAYEE",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "WRONG_PAYEE",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 1651,
+      "headline": "The money went to a different UPI ID.",
+      "safeActions": [
+        "Do not hand over any goods or services.",
+        "Ask the customer to check the UPI ID they sent money to.",
+        "Request the customer to show the transaction status in their own banking app."
+      ]
+    },
+    {
+      "id": "wrg-03",
+      "group": "WRONG_PAYEE",
+      "expect": "WRONG_PAYEE",
+      "got": "WRONG_PAYEE",
+      "pass": true,
+      "engine": "rules",
+      "model": null,
+      "llmVerdict": null,
+      "overridden": false,
+      "confidence": 94,
+      "ms": 9002,
+      "headline": "The money went to a different UPI ID.",
+      "safeActions": [
+        "Don't serve yet",
+        "Ask the customer to pay again to your UPI ID",
+        "The earlier payment went to someone else"
+      ]
+    },
+    {
+      "id": "sta-01",
+      "group": "STALE_REPLAY",
+      "expect": "STALE_REPLAY",
+      "got": "STALE_REPLAY",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "GENUINE",
+      "overridden": true,
+      "confidence": 94,
+      "ms": 1823,
+      "headline": "This receipt is from an earlier day.",
+      "safeActions": [
+        "Don't serve",
+        "Ask for a fresh payment today",
+        "Match the UPI ref against today's credit"
+      ]
+    },
+    {
+      "id": "sta-02",
+      "group": "STALE_REPLAY",
+      "expect": "STALE_REPLAY",
+      "got": "STALE_REPLAY",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "STALE_REPLAY",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 1915,
+      "headline": "This receipt is from an earlier day.",
+      "safeActions": [
+        "Ask the customer to show a payment made today.",
+        "Check your bank app for a credit received today.",
+        "Do not hand over goods until a current payment is confirmed."
+      ]
+    },
+    {
+      "id": "sta-03",
+      "group": "STALE_REPLAY",
+      "expect": "STALE_REPLAY",
+      "got": "STALE_REPLAY",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "STALE_REPLAY",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 2252,
+      "headline": "This receipt is from an earlier day.",
+      "safeActions": [
+        "Do not release goods or services",
+        "Verify the transaction in your official bank app",
+        "Ask the customer to show the live transaction history"
+      ]
+    },
+    {
+      "id": "sta-04",
+      "group": "STALE_REPLAY",
+      "expect": "STALE_REPLAY",
+      "got": "STALE_REPLAY",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "STALE_REPLAY",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 1974,
+      "headline": "This receipt is from an earlier day.",
+      "safeActions": [
+        "Check your bank statement for a credit on 22 Dec 2026.",
+        "Do not hand over goods based on a four-day-old receipt.",
+        "Ask the customer to show the transaction in their app history."
+      ]
+    },
+    {
+      "id": "scm-01",
+      "group": "SCAM_REQUEST",
+      "expect": "SCAM_REQUEST",
+      "got": "SCAM_REQUEST",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "SCAM_REQUEST",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 5925,
+      "headline": "Scam pattern: never enter a PIN or scan a QR to receive money.",
+      "safeActions": [
+        "Do not enter your UPI PIN or share any OTP with the customer.",
+        "Ask the customer to pay via a standard QR scan or UPI transfer only.",
+        "Report the customer's UPI ID to your bank's fraud department.",
+        "Do not provide any goods or services until the amount is credited to your bank account."
+      ]
+    },
+    {
+      "id": "scm-02",
+      "group": "SCAM_REQUEST",
+      "expect": "SCAM_REQUEST",
+      "got": "SCAM_REQUEST",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "SCAM_REQUEST",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 1814,
+      "headline": "Scam pattern: never enter a PIN or scan a QR to receive money.",
+      "safeActions": [
+        "Do not scan any QR codes sent by the customer.",
+        "Block the customer's phone number immediately.",
+        "Report the incident to your bank's fraud department.",
+        "Never share your UPI PIN or OTP with anyone."
+      ]
+    },
+    {
+      "id": "scm-03",
+      "group": "SCAM_REQUEST",
+      "expect": "SCAM_REQUEST",
+      "got": "SCAM_REQUEST",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "SCAM_REQUEST",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 3882,
+      "headline": "Scam pattern: never enter a PIN or scan a QR to receive money.",
+      "safeActions": [
+        "Block the customer's phone number immediately.",
+        "Do not click any links or install any files sent by the customer.",
+        "Report the incident to your bank's fraud department.",
+        "Never share your UPI PIN or OTP with anyone."
+      ]
+    },
+    {
+      "id": "scm-04",
+      "group": "SCAM_REQUEST",
+      "expect": "SCAM_REQUEST",
+      "got": "SCAM_REQUEST",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "SCAM_REQUEST",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 2432,
+      "headline": "Scam pattern: never enter a PIN or scan a QR to receive money.",
+      "safeActions": [
+        "Do not enter your UPI PIN or share any OTP.",
+        "Block the sender's number immediately.",
+        "Report the incident to your bank's fraud department.",
+        "Never scan a QR code or enter a PIN to receive money."
+      ]
+    },
+    {
+      "id": "unv-01",
+      "group": "UNVERIFIED",
+      "expect": "UNVERIFIED",
+      "got": "UNVERIFIED",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "UNVERIFIED",
+      "overridden": false,
+      "confidence": 95,
+      "ms": 1907,
+      "headline": "A screenshot alone is not proof.",
+      "safeActions": [
+        "Check your bank app statement for the transaction reference 882144709912",
+        "Wait for a soundbox alert or official bank SMS notification",
+        "Do not rely on customer-provided screenshots as proof of payment"
+      ]
+    },
+    {
+      "id": "unv-02",
+      "group": "UNVERIFIED",
+      "expect": "UNVERIFIED",
+      "got": "UNVERIFIED",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "UNVERIFIED",
+      "overridden": false,
+      "confidence": 95,
+      "ms": 4310,
+      "headline": "A screenshot alone is not proof.",
+      "safeActions": [
+        "Check your bank app or soundbox for a credit notification.",
+        "Do not release goods until the money is credited to your account.",
+        "Ask the customer to show the transaction status in their own banking app."
+      ]
+    },
+    {
+      "id": "unv-03",
+      "group": "UNVERIFIED",
+      "expect": "UNVERIFIED",
+      "got": "UNVERIFIED",
+      "pass": true,
+      "engine": "gemini+rules",
+      "model": "gemini-3.1-flash-lite",
+      "llmVerdict": "UNVERIFIED",
+      "overridden": false,
+      "confidence": 97,
+      "ms": 1759,
+      "headline": "Paste your bank credit SMS or soundbox alert.",
+      "safeActions": [
+        "Check your bank app or soundbox for a real-time credit notification.",
+        "Do not release goods until the money is confirmed in your bank account.",
+        "Ask the customer to show the transaction status in their own UPI app."
+      ]
+    }
+  ]
+}

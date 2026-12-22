@@ -1,11 +1,15 @@
 {
   "name": "awaaz",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "private": true,
-  "description": "AWAAZ — the screenshot is a claim, the soundbox is the truth. A 2D browser game about catching fake UPI payments in the chai-stall morning rush.",
+  "description": "AWAAZ — the screenshot is a claim, the soundbox is the truth. A 2D browser game + live Gemini Proof Checker that catch fake UPI payments in the chai-stall morning rush.",
   "type": "module",
   "scripts": {
-    "test": "node test-engine.mjs",
-    "start": "python3 -m http.server 5173"
+    "start": "python3 -m http.server 5173",
+    "test": "node test-engine.mjs && node test-verify.mjs",
+    "test:engine": "node test-engine.mjs",
+    "test:verify": "node test-verify.mjs",
+    "eval": "node test-verify.mjs --live",
+    "e2e": "node scripts/e2e.mjs"
   }
 }
