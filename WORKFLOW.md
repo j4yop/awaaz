@@ -1,6 +1,6 @@
 # AWAAZ — Build Workflow & Stage Log
 
-_Last updated: 22 Dec 2026 (after the 18:00 IST deadline; shipped state in the repo and deployed to production)._
+_Last updated: 23 Dec 2026 (after the 22 Dec 18:00 IST deadline; shipped state in the repo and deployed to production, demo video rendered, builder upload + Devpost submission outstanding)._
 
 This is the stage-by-stage record of how **AWAAZ** (`j4yop/awaaz`) was built, verified, deployed and measured: a 2D DOM/CSS browser game about fake UPI screenshots — *the screenshot is a claim, the soundbox is the truth* — with a live AI Proof Checker and an in-game AI second opinion.
 
