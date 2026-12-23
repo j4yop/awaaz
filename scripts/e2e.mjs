@@ -4,10 +4,11 @@
 //   node scripts/e2e.mjs [baseUrl]
 //
 // What it verifies:
-//   home (desktop + 390px mobile, no horizontal overflow) → Proof Checker tab →
-//   "Perfect fake" sample → verdict + Gemini badge → "Prompt injection" is NOT fooled →
-//   "Genuine" sample → GREEN verdict → back to the stall → start shift → Ask AI second
-//   opinion → play all 30 customers → debrief mentions the AI hint → zero console errors.
+//   first visit 3D cold open (plays, title card, Esc skips) → home (desktop + 390px mobile, no horizontal overflow; no intro replay) →
+//   Proof Checker tab → "Perfect fake" sample → verdict + Gemini badge → "Prompt injection" is NOT fooled →
+//   "Genuine" sample → GREEN verdict → back to the stall → start shift → Ask AI second opinion →
+//   decision opens the matching 3D outcome cutscene over paused feedback (Skip returns to 2D feedback) →
+//   play all 30 customers → debrief mentions the AI hint → zero console errors.
 // Screenshots are written to docs/screenshots/.
 
 import { spawn } from "node:child_process";
@@ -46,6 +47,7 @@ const chrome = spawn(
   [
     "--headless=new",
     "--disable-gpu",
+    "--enable-unsafe-swiftshader", // software WebGL so the optional 3D cutscenes really render in headless
     "--no-first-run",
     "--no-default-browser-check",
     "--hide-scrollbars",
@@ -134,21 +136,70 @@ try {
     fs.writeFileSync(path.join(SHOTS, name), Buffer.from(data, "base64"));
   }
   const text = (sel) => js(`(document.querySelector(${JSON.stringify(sel)})?.innerText || "").trim()`);
+  async function key(k, code, vk) {
+    await send("Input.dispatchKeyEvent", { type: "keyDown", key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk });
+    await send("Input.dispatchKeyEvent", { type: "keyUp", key: k, code, windowsVirtualKeyCode: vk, nativeVirtualKeyCode: vk });
+  }
 
-  /* ---------- 1. Home desktop ---------- */
+  /* ---------- 1. Home desktop + optional 3D cold open ---------- */
   await viewport(1280, 900, false);
   await goto(BASE + "/");
+  check("optional 3D layer is bundled and WebGL is available in this browser", await js(`Boolean(window.__awaaz3d && window.__awaaz3d.supported())`));
+  let sawIntro = false;
+  try {
+    await waitFor(`document.querySelector("#cine.on")`, 15000, "3D intro overlay");
+    sawIntro = true;
+  } catch {}
+  check("first visit in a session: 3D chai-stall cold open plays over home", sawIntro);
+  if (sawIntro) {
+    const intro = await js(`({ kind: document.querySelector("#cine").dataset.kind, label: document.querySelector("#cine").getAttribute("aria-label") || "", skip: (document.querySelector("#cineSkip")?.innerText || "").replace(/\\s+/g, " ").trim(), inert: document.querySelector("#app").inert === true, canvasW: document.querySelector(".cine-canvas")?.width || 0, canvasH: document.querySelector(".cine-canvas")?.height || 0 })`);
+    check("intro is a labelled, skippable 3D canvas over an inert page", intro.kind === "intro" && /chai|sip|scan/i.test(intro.label) && /Skip intro/i.test(intro.skip) && intro.inert && intro.canvasW > 100 && intro.canvasH > 100, JSON.stringify(intro).slice(0, 200));
+    await waitFor(`(document.querySelector("#cineCaption")?.textContent || "").length > 5`, 6000, "intro caption");
+    await sleep(850);
+    await shot("00-intro-3d.png");
+    const sawTitle = await waitFor(`document.querySelector(".cine-title")?.classList.contains("on")`, 12000, "intro title card").then(() => true).catch(() => false);
+    if (sawTitle) {
+      await sleep(480);
+      await shot("00-intro-title-3d.png");
+    }
+    check("intro runs to the 'Awaaz aayi? Phir chai.' title card", sawTitle && (await js(`document.querySelector("#cine")?.classList.contains("titled") === true`)));
+    await key("Escape", "Escape", 27);
+    await waitFor(`!document.querySelector("#cine") && !window.__awaaz3d.isActive()`, 5000, "intro skipped");
+    check("Esc skips the intro and restores home with 3D controls (replay + toggle)", await js(`!document.querySelector("#cine") && !document.body.classList.contains("cine-on") && !document.querySelector("#app").inert && document.querySelector("#cinePref")?.checked === true && Boolean(document.querySelector("#introReplayBtn")) && !document.querySelector("#introReplayBtn").hidden`));
+  }
   const title = await js("document.title");
   check("home loads logged-out over the public internet", /AWAAZ/.test(title), title);
   check("home has start button, two mode tabs and 7-pattern proof line", await js(`Boolean(document.querySelector("#startBtn") && document.querySelectorAll(".tabs .tab").length === 2 && /7 scam patterns/.test(document.body.innerText))`));
+  await sleep(200);
   await shot("01-home-desktop.png");
 
   /* ---------- 2. Home mobile 390px ---------- */
   await viewport(390, 844, true);
   await goto(BASE + "/");
+  await sleep(500);
+  check("cold open stays once-per-session: mobile home loads without the overlay", await js(`!document.querySelector("#cine") && !window.__awaaz3d.isActive()`));
   const overflow = await js(`document.documentElement.scrollWidth - window.innerWidth`);
   check("home at 390px has no horizontal overflow", overflow <= 1, `overflow=${overflow}px`);
   await shot("02-home-mobile.png");
+
+  /* ---------- 2b. The same 3D cold open at 390px (fresh session) ---------- */
+  await js(`sessionStorage.removeItem("awaaz3d.introSeen")`);
+  await goto(BASE + "/");
+  let sawMobileIntro = false;
+  try {
+    await waitFor(`document.querySelector("#cine.on")`, 15000, "mobile 3D intro");
+    sawMobileIntro = true;
+  } catch {}
+  check("fresh session at 390px: 3D intro plays on a phone-sized viewport", sawMobileIntro);
+  if (sawMobileIntro) {
+    await waitFor(`(document.querySelector("#cineCaption")?.textContent || "").length > 5`, 6000, "mobile intro caption");
+    await sleep(950);
+    const mob = await js(`(() => { const r = document.querySelector("#cine").getBoundingClientRect(); const s = document.querySelector("#cineSkip").getBoundingClientRect(); return { w: Math.round(r.width), h: Math.round(r.height), vw: innerWidth, vh: innerHeight, skipInside: s.left >= 0 && s.right <= innerWidth && s.top >= 0 && s.bottom <= innerHeight }; })()`);
+    check("3D intro at 390px fills the viewport with an on-screen Skip button", mob.w === mob.vw && mob.h === mob.vh && mob.skipInside, JSON.stringify(mob));
+    await shot("13-intro-mobile-3d.png");
+    await js(`document.querySelector("#cineSkip").click()`);
+    await waitFor(`!document.querySelector("#cine") && !window.__awaaz3d.isActive()`, 5000, "mobile intro skipped");
+  }
 
   /* ---------- 3. Proof Checker tab ---------- */
   await viewport(1280, 1000, false);
@@ -234,11 +285,38 @@ try {
   await shot("09-game-ai.png");
 
   // Play all 30 customers: alternate decisions, advancing immediately.
+  // The first decision is watched through its 3D outcome cutscene (timer paused, Skip → 2D feedback);
+  // the rest skip the optional cutscene as soon as it opens so the shift stays quick.
   let played = 0;
   for (let i = 0; i < 30; i++) {
     await waitFor(`document.querySelector("#rejectBtn") && document.querySelector("#serveBtn")`, 5000, `customer ${i + 1}`);
     await js(`document.querySelector(${i % 2 ? '"#serveBtn"' : '"#rejectBtn"'}).click()`);
     await waitFor(`document.querySelector("#nextBtn")`, 5000, `feedback ${i + 1}`);
+    if (i === 0) {
+      let sawCut = false;
+      try {
+        await waitFor(`document.querySelector("#cine[data-kind]")`, 8000, "outcome cutscene");
+        sawCut = true;
+      } catch {}
+      if (sawCut) {
+        await sleep(520);
+        const oc = await js(`({ kind: document.querySelector("#cine").dataset.kind, caption: (document.querySelector("#cineCaption")?.textContent || "").trim(), active: window.__awaaz3d.activeKind(), timer: (document.querySelector("#timer")?.innerText || "").trim() })`);
+        await shot("11-cutscene-outcome-3d.png");
+        await sleep(800);
+        const timer2 = await js(`(document.querySelector("#timer")?.innerText || "").trim()`);
+        check("first decision opens the matching 3D outcome cutscene over paused feedback", ["sip", "caught", "served_fake", "rejected_genuine"].includes(oc.kind) && oc.active === oc.kind && oc.caption.length > 6 && oc.timer === timer2, `${JSON.stringify(oc)} · timer ${oc.timer} → ${timer2}`);
+        await js(`document.querySelector("#cineSkip").click()`);
+        await waitFor(`!document.querySelector("#cine") && !window.__awaaz3d.isActive()`, 5000, "outcome cutscene skipped");
+        check("Skip closes the outcome cutscene and leaves the 2D feedback + Next intact", await js(`Boolean(document.querySelector("#nextBtn")) && Boolean(document.querySelector(".feedback")) && !document.querySelector("#app").inert`));
+        await shot("12-game-feedback-after-cutscene.png");
+      } else {
+        check("first decision opens the matching 3D outcome cutscene over paused feedback", false, "overlay never appeared");
+      }
+    } else {
+      await sleep(25);
+      await js(`window.__awaaz3d && window.__awaaz3d.isActive() && window.__awaaz3d.skip()`);
+      await waitFor(`!document.querySelector("#cine") && !window.__awaaz3d.isActive()`, 4000, `cutscene skipped (customer ${i + 1})`);
+    }
     played++;
     await js(`document.querySelector("#nextBtn").click()`);
   }

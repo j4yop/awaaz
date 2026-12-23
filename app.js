@@ -8,11 +8,22 @@ import {
   resolveDecision,
   adaptiveWeights,
 } from "./engine.js";
+import {
+  cutsceneAutoOn,
+  cutscenesSupported,
+  cutscenesEnabled,
+  setCutscenesEnabled,
+  reducedMotion,
+  play as playCutscene,
+  isActive as cutsceneActive,
+  skipActive as skipCutscene,
+} from "./stage3d.js";
 
 const SHIFT_SECONDS = 90;
 const AI_HINTS_PER_SHIFT = 3;
 const STORAGE_KEY = "awaaz.weakness.v1";
 const BEST_KEY = "awaaz.best.v1";
+const INTRO_SEEN_KEY = "awaaz3d.introSeen";
 const app = document.getElementById("app");
 
 const esc = (s) =>
@@ -29,6 +40,18 @@ function loadJSON(key, fallback) {
 function saveJSON(key, val) {
   try {
     localStorage.setItem(key, JSON.stringify(val));
+  } catch {}
+}
+function introSeen() {
+  try {
+    return sessionStorage.getItem(INTRO_SEEN_KEY) === "1";
+  } catch {
+    return false;
+  }
+}
+function markIntroSeen() {
+  try {
+    sessionStorage.setItem(INTRO_SEEN_KEY, "1");
   } catch {}
 }
 
@@ -198,6 +221,18 @@ function decide(decision) {
   state.aiBusy = false;
   beep(res.correct ? "good" : "bad");
   renderGame();
+  // Optional stylised 3D beat over the (already rendered, timer-paused) 2D feedback.
+  // The 2D feedback underneath is complete; the cutscene is skippable and never decides anything.
+  if (cutsceneAutoOn()) {
+    const kind = res.correct
+      ? res.verdict.honest
+        ? "sip"
+        : "caught"
+      : res.verdict.honest
+        ? "rejected_genuine"
+        : "served_fake";
+    playCutscene(kind, { amount: res.amount });
+  }
 }
 
 function nextCase() {
@@ -377,6 +412,7 @@ window.addEventListener("hashchange", () => {
 
 /* ---------------- rendering ---------------- */
 function render() {
+  if (cutsceneActive()) skipCutscene();
   if (state.screen === "home") renderHome();
   else if (state.screen === "checker") renderChecker();
   else if (state.screen === "game") renderGame();
@@ -426,10 +462,13 @@ function renderHome() {
     : "";
   const best = loadJSON(BEST_KEY, null);
   const bestNote = best ? `<div class="best">Personal best so far: <b>${best.accuracy}%</b> accuracy · net ₹${best.net}</div>` : "";
+  const threeD = cutscenesSupported();
+  const reduced = reducedMotion();
+  const cineOn = threeD && cutscenesEnabled() && !reduced;
 
   app.innerHTML = `
   <div class="home">
-    <div class="home-top"><span>LARPATHON 2026 · 2D BROWSER GAME</span><span>CHAI · UPI · SOUNDBOX</span></div>
+    <div class="home-top"><span>LARPATHON 2026 · PLAYABLE GAME</span><span>CHAI · UPI · SOUNDBOX</span></div>
     <div class="home-nav">${navTabs("play")}</div>
     <div class="hero">
       <h1 class="wordmark">AWAAZ<span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></h1>
@@ -440,13 +479,21 @@ function renderHome() {
         <div class="cta-sub">30 customers · 3 waves · 90 seconds · every shift generated fresh</div>
         <a class="cta-alt" href="#checker">Got a real payment to check? Open the <b>AI Proof Checker</b> →</a>
       </div>
+      ${
+        threeD
+          ? `<div class="cine-tools">
+        <button class="cine-replay" id="introReplayBtn" type="button"${cineOn ? "" : " hidden"}>▶ Replay 3D intro</button>
+        <label class="cine-pref${reduced ? " off" : ""}" title="Stylised low-poly 3D cutscenes (bundled Three.js). Off = pure 2D, no WebGL loaded."><input type="checkbox" id="cinePref"${cineOn ? " checked" : ""}${reduced ? " disabled" : ""}> <span id="cinePrefText">${reduced ? "3D cutscenes · off (reduced motion)" : "3D cutscenes · optional"}</span></label>
+      </div>`
+          : ""
+      }
       ${adaptiveNote}
       <div class="how">
         <div class="how-card"><div class="how-n">01</div><h3>Read the screen</h3><p>Amount due, UPI ref, payee, date. A green tick on a phone is not proof.</p></div>
         <div class="how-card"><div class="how-n">02</div><h3>Check the soundbox</h3><p>Match the ref, the rupee amount and the status in today's credits ledger.</p></div>
         <div class="how-card"><div class="how-n">03</div><h3>Decide, fast</h3><p><b>Serve chai</b> only if the credit is real. Otherwise <b>Not received</b>. 90 seconds on the clock.</p></div>
       </div>
-      <div class="proof">7 scam patterns · 10,020-case engine invariant suite · live Gemini Proof Checker · in-game AI second opinion (${AI_HINTS_PER_SHIFT}/shift)</div>
+      <div class="proof">7 scam patterns · 10,020-case engine invariant suite · live Gemini Proof Checker · in-game AI second opinion (${AI_HINTS_PER_SHIFT}/shift) · optional 3D cutscenes</div>
       ${bestNote}
       <div class="home-foot">Your best weapon is the beep, not the screenshot.</div>
     </div>
@@ -455,6 +502,26 @@ function renderHome() {
     beep("tick");
     startShift();
   });
+  const replay = document.getElementById("introReplayBtn");
+  if (replay) {
+    replay.addEventListener("click", () => {
+      beep("tick");
+      playCutscene("intro", { amount: 40 });
+    });
+  }
+  const pref = document.getElementById("cinePref");
+  if (pref) {
+    pref.addEventListener("change", () => {
+      setCutscenesEnabled(pref.checked);
+      const replayNow = document.getElementById("introReplayBtn");
+      if (replayNow) replayNow.hidden = !(pref.checked && !reducedMotion());
+    });
+  }
+  // First arrival in this tab: a once-per-session 3D cold open over the home screen (skippable).
+  if (!introSeen() && cutsceneAutoOn()) {
+    markIntroSeen();
+    playCutscene("intro", { amount: 40 });
+  }
 }
 
 function renderGame() {

@@ -1,8 +1,8 @@
 # AWAAZ — Build Workflow & Stage Log
 
-_Last updated: 23 Dec 2026 (after the 22 Dec 18:00 IST deadline; shipped state in the repo and deployed to production, demo video rendered, builder upload + Devpost submission outstanding)._
+_Last updated: 23 Dec 2026 (after the 22 Dec 18:00 IST deadline; Stage 7 optional 3D cutscenes shipped to production; builder upload + Devpost submission outstanding)._
 
-This is the stage-by-stage record of how **AWAAZ** (`j4yop/awaaz`) was built, verified, deployed and measured: a 2D DOM/CSS browser game about fake UPI screenshots — *the screenshot is a claim, the soundbox is the truth* — with a live AI Proof Checker and an in-game AI second opinion.
+This is the stage-by-stage record of how **AWAAZ** (`j4yop/awaaz`) was built, verified, deployed and measured: a mobile-first DOM/CSS browser game about fake UPI screenshots — *the screenshot is a claim, the soundbox is the truth* — with an optional stylised 3D layer (chai-stall cold open + outcome cutscenes), a live AI Proof Checker and an in-game AI second opinion.
 
 Each stage lists a **goal**, **outputs**, **exit test** and **status**. Stages are ordered by score-per-minute against the rubric: Does It Actually Work (40%), AI Execution & Craft (30%), Speed & Scope (20%), Demo Clarity (10%).
 
@@ -15,7 +15,7 @@ Each stage lists a **goal**, **outputs**, **exit test** and **status**. Stages a
 **Outputs**
 - Winner **AWAAZ** (5 letters; “awaaz” = voice/sound; hook: *“Awaaz aayi?”*), chosen by independent naming reviewers out of 30+ candidates and checked against web/Devpost/UPI-app collisions.
 - Public repo `j4yop/awaaz`.
-- Stack: static ES modules + DOM/CSS (2D, no canvas/3D, no runtime deps, no build step). Hosting: Vercel static + one serverless function.
+- Stack: static ES modules + DOM/CSS (2D core; Stage 7 later adds an optional, lazy-loaded 3D cutscene layer on top). Hosting: Vercel static + one serverless function.
 
 **Exit test:** `https://github.com/j4yop/awaaz` is public; `node test-engine.mjs` runs with no install.
 
@@ -136,6 +136,30 @@ Each stage lists a **goal**, **outputs**, **exit test** and **status**. Stages a
 
 ---
 
+## Stage 7 — Optional 3D cutscenes (post-deadline polish)
+
+**Goal:** make the stall feel alive — a queue, chai being cut, three sips, a QR scan, “Payment Successful” against a silent soundbox, and a police jeep when a scam is caught — without slowing the 30-customers-in-90-seconds loop, touching the rule engine, or breaking the 2D/accessible experience.
+
+**Outputs**
+- `stage3d.js` + `vendor/three.module.min.js` (Three.js **0.160.0**, MIT) + `vendor/three.LICENSE`: a procedural low-poly chai-stall diorama (stall, canopy, kettle, cups, QR plaque, soundbox, tree, buildings, queue, phone, police jeep) built from flat-shaded primitives and canvas textures. No downloaded models, photos or external assets.
+- **3D cold open (7.8 s):** queue forms, chai is cut, three sips, QR scan, phone shows “Payment Successful ✓ ₹40”, soundbox stays silent, title *Awaaz aayi? Phir chai.* Plays once per browser tab (`sessionStorage["awaaz3d.introSeen"]`); **▶ Replay 3D intro** on home replays it.
+- **Outcome cutscenes (~2.2–2.8 s)** triggered in `decide()` over the already-rendered, timer-paused 2D feedback and derived only from `res.correct` + `res.verdict.honest`: `sip` (genuine served, happy sips + thumbs up), `caught` (fake rejected → scammer flees, police jeep arrives, arrest), `served_fake` (wrong: fake served, till −₹), `rejected_genuine` (wrong: honest customer turned away). The 3D layer never decides anything.
+- Overlay + CSS (`styles.css`): fixed `#cine` layer, kicker, Skip button, stamp, title, caption, progress bar; `#app.inert`, capture-phase keys (`Esc`/`Enter`/`Space`/`→` skip and game keys are paused; focus starts on Skip and returns after), click/tap anywhere skips, tab-hidden or context-lost skips, full geometry/material/texture/renderer disposal after each scene.
+- Preferences & fallback: home checkbox **3D cutscenes · optional** (`localStorage["awaaz3d.cutscenes"]`); `prefers-reduced-motion: reduce` disables auto-play and locks the toggle; WebGL probe releases its probe context; `vendor/three.module.min.js` (670 KB) is dynamically imported only when a cutscene actually plays; `play()` resolves `false` on any failure (no WebGL, import/renderer error, context loss); low-power/coarse-pointer devices drop shadows and cap DPR (1.25) and desktop DPR is capped at 1.5.
+- `app.js`, `styles.css`, `index.html` meta/description updated; `scripts/e2e.mjs` launches headless Chrome with `--enable-unsafe-swiftshader` so software WebGL really renders, and covers the desktop intro, title card, 390 px mobile intro, and the first outcome cutscene (timer frozen, Skip returns to intact 2D feedback); rest of the shift skips cutscenes instantly.
+- README, WORKFLOW and Devpost copy updated to describe 3D as optional and stylised low-poly (not photoreal), how to skip/disable it, and its fallback behaviour; gallery adds intro, title card, mobile intro and outcome cutscene screenshots.
+
+**Verification**
+- `node --check` on `stage3d.js`, `app.js`, `scripts/e2e.mjs`; `node test-engine.mjs` 10,020 cases; `node test-verify.mjs` 27 offline checks + 39 offline eval cases.
+- Browser smoke test (headless Chrome, real WebGL via ANGLE Metal, 1280×900 and 390×844): **19/19 checks** — auto intro, accessible metadata + inert page, `Esc` skip, replay button, 3D toggle persisted across reload, 3D off → 2D feedback only, decision triggers matching outcome cutscene, timer frozen `1:29 → 1:29`, `Enter` only skips the cutscene without advancing, reduced-motion disables auto-play and the toggle, mobile 390 px intro fits with Skip on-screen and home has no overflow, zero console errors.
+- Live production e2e: **30/30 checks** including the 3D intro/title/outcome cutscenes.
+
+**Exit test:** with WebGL available the intro and outcome cutscenes play and skip cleanly; with WebGL absent, reduced motion, or the toggle off the game is exactly the 2D experience; the 2D game, Proof Checker and debrief are unchanged; all tests pass against production.
+
+**Status:** ✅ Done and deployed. The 76.7 s demo video predates this stage (its captured scenes do not show the 3D intro/cutscenes); builder upload + Devpost submission remain builder-owned.
+
+---
+
 ## Command reference
 
 ```bash
@@ -147,7 +171,7 @@ node test-verify.mjs --live          # + paced live Gemini receipt & game evals
 python3 -m http.server 5173          # game-only local preview
 npx vercel dev                       # full local stack incl. /api/verify
 vercel deploy --prod --yes           # production deploy
-node scripts/e2e.mjs                 # live headless-Chrome run + screenshots
+node scripts/e2e.mjs                 # live headless-Chrome run (2D + 3D cutscenes) + screenshots
 node scripts/demo/build-demo.mjs     # rebuild demo mp4/srt/poster/json from live production
 git add -A && git commit -m "..." && git push   # source of truth
 
@@ -167,3 +191,4 @@ curl -s https://awaaz-umber.vercel.app/api/verify -o /dev/null -w "%{http_code}\
 | Mobile ledger too small / overflow | Scrollable soundbox panel, newest credits on top; 390 px e2e overflow checks; sticky action dock with opaque fade |
 | Ambiguous cases | Invariant suite proves every game case decidable from visible state; receipt eval set includes unverified and partial-proof cases |
 | Vercel URL collision | Used the production alias Vercel assigned (`awaaz-umber.vercel.app`); only that URL is linked |
+| Optional 3D adds weight, ignores accessibility or fails on a judge's device | Lazy-loaded vendored Three.js (only when a cutscene plays); 7.8 s intro once per tab with skip/replay; outcome cutscenes over paused feedback; reduced-motion disables everything; toggle off = pure 2D; WebGL probe + graceful `play() → false`; full teardown; software-WebGL e2e still passes all 2D flow checks |

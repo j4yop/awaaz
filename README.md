@@ -2,14 +2,14 @@
 
 > **Awaaz aayi? Phir chai.** — Did the soundbox speak? Then serve the chai.
 
-**AWAAZ** is a 2D, mobile-first browser game about the most ordinary Indian scam of the day: the fake UPI “Payment Successful” screenshot. You run a chai stall through the 9 AM rush. Every customer waves a phone at you. Some receipts are real. Some are perfect fakes, stale replays, underpayments, pending transfers, collect requests, or paid to the wrong UPI ID. The only truth is the **soundbox ledger**.
+**AWAAZ** is a mobile-first browser game about the most ordinary Indian scam of the day: the fake UPI “Payment Successful” screenshot. You run a chai stall through the 9 AM rush — with an optional, skippable **stylised 3D layer** (a chai-stall cold open and outcome cutscenes) wrapped around the fast 2D decision cards. Every customer waves a phone at you. Some receipts are real. Some are perfect fakes, stale replays, underpayments, pending transfers, collect requests, or paid to the wrong UPI ID. The only truth is the **soundbox ledger**.
 
 And because the game is really a training ground for a real counter, AWAAZ ships a live **AI Proof Checker**: paste any receipt + bank-credit SMS and get a structured, guardrailed verdict from Gemini + deterministic rules. Inside the game, a limited **Ask AI** second opinion does the same for the customer in front of you.
 
 - **Play:** https://awaaz-umber.vercel.app
 - **Repo:** https://github.com/j4yop/awaaz
 - **Demo:** 76.7 s video — [`docs/demo/awaaz-demo.mp4`](docs/demo/awaaz-demo.mp4) (captions burned in + embedded `.srt`, poster, rebuild script)
-- **Stack:** Vite-free static ES modules (vanilla JS + DOM/CSS) + one Vercel serverless function. Zero runtime dependencies, no canvas, no 3D, no build step.
+- **Stack:** Vite-free static ES modules (vanilla JS + DOM/CSS) + one Vercel serverless function. The core game has zero runtime dependencies; the optional 3D cutscenes lazy-load a vendored copy of **Three.js 0.160.0** (MIT, `vendor/three.module.min.js`). No build step.
 
 ![AWAAZ home](docs/screenshots/01-home-desktop.png)
 
@@ -23,6 +23,7 @@ And because the game is really a training ground for a real counter, AWAAZ ships
 | **The truth engine** | Seeded procedural shift generator + deterministic rule engine + evaluator; nothing hardcoded | `engine.js` |
 | **AI Proof Checker** | Real-world mode: paste a UPI receipt and/or bank-credit SMS → structured verdict, tells, safe next steps | `#checker` · `POST /api/verify` |
 | **AI Second Opinion** | In-game: 3 Gemini hints per shift reading the current receipt + ledger; the clock keeps running | `#play` → `Ask AI` |
+| **Optional 3D cutscenes** | Stylised low-poly chai stall: cold open + outcome cutscenes (genuine sip, police arrest, lost sale). Skippable, reduced-motion aware, graceful fallback | `stage3d.js` · `vendor/three.module.min.js` |
 
 ---
 
@@ -50,6 +51,20 @@ And because the game is really a training ground for a real counter, AWAAZ ships
 | `WRONG_PAYEE` | Successful receipt | Paid to another UPI ID, not `awaazchai@upi` |
 
 Nothing in the game is a scripted deck. `generateShift()` builds state from scam primitives and a seeded RNG; the verdict is derived from what the player can actually see by `evaluate()`.
+
+### Optional 3D cutscenes
+
+3D is a cinematic wrapper, never the referee. The rule engine, ledger, timer, scoring and Proof Checker are unchanged, and the 2D feedback is already rendered underneath every cutscene.
+
+- **Cold open (7.8 s, once per session):** the stall at 9:00 AM, the queue forming, the chaiwala cutting chai, a customer taking three sips, scanning the stall's QR, the phone showing “Payment Successful ✓ ₹40” — and the soundbox staying silent. It ends on the title *Awaaz aayi? Phir chai.* A **▶ Replay 3D intro** button on the home screen plays it again.
+- **Outcome cutscenes (~2.2–2.8 s, over the paused 2D feedback):**
+  - right call on a genuine payment → happy customer, three sips, thumbs up;
+  - right “Not received” on a fake → the scammer bolts, a police jeep skids in and the wrongdoer is caught;
+  - wrong call (fake served, or honest customer turned away) → the loss plays out in 3D and the till reflects it in 2D.
+- **Skip and accessibility:** click/tap anywhere, the **Skip** button, `Esc`, `Enter`, `Space` or `→` closes the cutscene immediately. The overlay takes focus and makes the page behind it `inert`; the game's own keys are paused while it plays, and focus is restored afterwards. The timer is already paused by the feedback step and does not move during a cutscene.
+- **Honest about “3D”:** this is a procedural, flat-shaded **low-poly** diorama built in code (geometry + canvas textures, no downloaded models or photos) — stylised, not photoreal or GTA-scale. Every scene is rebuilt and disposed per cutscene.
+- **Turn it off:** the home screen has a **3D cutscenes · optional** checkbox (`localStorage["awaaz3d.cutscenes"]` = `"1"` / `"0"`). Off means `stage3d.js` never imports Three.js and the game is pure 2D DOM/CSS. `prefers-reduced-motion: reduce` disables the cutscenes automatically and locks the toggle.
+- **Fallback:** if WebGL is unavailable, Three.js fails to load, the renderer throws, or the context is lost, `play()` resolves “not played” and the 2D game carries on with zero interruption. The renderer drops shadows and caps DPR on low-power/coarse-pointer devices.
 
 ---
 
@@ -163,7 +178,7 @@ Raw results: [`eval/live-results.json`](eval/live-results.json) · [`eval/live-g
 
 ### 4. End-to-end — `node scripts/e2e.mjs`
 
-Drives the live production URL in headless Chrome over CDP: home at 1280 px and 390 px (no horizontal overflow), Proof Checker empty state → **Perfect fake** → **Prompt injection** (not accepted) → **Genuine** (green) → rapid double sample tap (newest wins) → mobile checker + verdict scroll-into-view → full 30-customer shift → **Ask AI** returns a Gemini suggestion → debrief mentions the AI hint → zero console errors. Latest run: **20/20 checks**, screenshots written to `docs/screenshots/`.
+Drives the live production URL in headless Chrome over CDP with software WebGL enabled (`--enable-unsafe-swiftshader`), so the optional 3D layer is really exercised: first-visit 3D cold open (plays, reaches the *Awaaz aayi? Phir chai.* title card, `Esc` skips, home becomes interactive with the replay button + toggle) → home at 1280 px and 390 px (no horizontal overflow; intro does not replay) → Proof Checker empty state → **Perfect fake** → **Prompt injection** (not accepted) → **Genuine** (green) → rapid double sample tap (newest wins) → mobile checker + verdict scroll-into-view → full 30-customer shift → **Ask AI** returns a Gemini suggestion → first decision opens the matching 3D outcome cutscene while the timer stays paused, `Skip` returns to the 2D feedback intact → remaining cutscenes skipped → debrief mentions the AI hint → zero console errors. Latest run: **30/30 checks**, screenshots written to `docs/screenshots/` (including the intro, title card and an outcome cutscene).
 
 ---
 
@@ -212,8 +227,10 @@ No install step. Deploy with `vercel deploy --prod --yes`; the only server-side 
 
 ```
 index.html          shell, fonts, meta/OG tags
-styles.css          warm editorial 2D UI, mobile-first, reduced-motion support
+styles.css          warm editorial 2D UI + cutscene overlay, mobile-first, reduced-motion support
 app.js              screens: home, Proof Checker, shift, feedback, debrief; audio, keys, adaptive replay
+stage3d.js          optional stylised 3D cutscenes: procedural diorama + stories, lazy Three.js load, skip/teardown
+vendor/             three.module.min.js (Three.js 0.160.0, MIT) + three.LICENSE
 engine.js           pure logic: seeded RNG, scenario generator, rule engine, evaluator
 api/verify.js       single serverless endpoint: validation, rate limit, cache
 api/_lib/pipeline.js   runVerify / runGameCheck orchestration
@@ -223,9 +240,9 @@ eval/cases.mjs      39 labelled real-world-style eval cases
 eval/live-*.json    output of the last live eval runs
 test-engine.mjs     invariant suite (10,020 cases)
 test-verify.mjs     unit checks + offline/live eval
-scripts/e2e.mjs     headless-Chrome end-to-end run + screenshots
+scripts/e2e.mjs     headless-Chrome end-to-end run (2D flows + 3D intro/outcome cutscenes) + screenshots
 scripts/demo/       demo-video builder, cards + caption templates
-docs/screenshots/   live-site screenshots (desktop + 390 px mobile)
+docs/screenshots/   live-site screenshots (desktop, 390 px mobile, 3D intro + outcome cutscene)
 docs/demo/          rendered 76.7 s demo video, .srt, poster, measured summary JSON
 docs/devpost-copy.md  ready-to-paste Devpost submission copy (replace VIDEO_URL_HERE after upload)
 WORKFLOW.md         stage-by-stage build log and status
@@ -235,10 +252,19 @@ WORKFLOW.md         stage-by-stage build log and status
 
 - Tap **Not received** / **Serve chai**, or keys `1` / `2` (also `R` / `S`, arrow keys)
 - `Enter` advances to the next customer; `Enter` on the home screen starts a shift
+- 3D cutscene: click/tap, **Skip**, `Esc`, `Enter`, `Space` or `→` skips it; focus starts on the Skip button and returns to the page afterwards
 - Proof Checker samples are real `<button>`s; verdict cards use text badges and labels, not colour alone
-- Mobile-first (verified at 390 px in the e2e run); `prefers-reduced-motion` respected; no horizontal overflow at 390 px
+- Mobile-first (verified at 390 px in the e2e run); `prefers-reduced-motion` respected (it also turns the 3D layer off); no horizontal overflow at 390 px
 
 ## Screenshots
+
+| 3D cold open (desktop) | ...and its title card | 3D outcome cutscene: fake caught |
+|---|---|---|
+| ![3D intro](docs/screenshots/00-intro-3d.png) | ![3D title](docs/screenshots/00-intro-title-3d.png) | ![3D outcome](docs/screenshots/11-cutscene-outcome-3d.png) |
+
+| Home (desktop) | Home (390 px mobile) | 3D intro (390 px mobile) |
+|---|---|---|
+| ![Home desktop](docs/screenshots/01-home-desktop.png) | ![Home mobile](docs/screenshots/02-home-mobile.png) | ![3D intro mobile](docs/screenshots/13-intro-mobile-3d.png) |
 
 | Proof Checker (fake caught) | Proof Checker (genuine) | Mobile |
 |---|---|---|
@@ -253,15 +279,17 @@ WORKFLOW.md         stage-by-stage build log and status
 **Shipped and live at https://awaaz-umber.vercel.app**
 
 - Playable 30-customer shift, procedural cases, deterministic verdicts, debrief, adaptive replay, WebAudio beeps, keyboard controls, mobile layout.
+- Optional stylised 3D layer: a 7.8 s chai-stall cold open (once per session, replayable from home) and ~2.2–2.8 s outcome cutscenes over the paused 2D feedback — genuine sip, police-jeep arrest when a fake is caught, loss when the wrong call is made. Skippable, focus-safe, reduced-motion aware, toggleable off, with graceful fallback to 2D. Three.js 0.160.0 is vendored (MIT) and lazy-loaded only when a cutscene plays.
 - Live AI Proof Checker (`POST /api/verify`) with deterministic guardrail, strict Gemini JSON schema, labelled fallback, rate limit and cache.
 - In-game AI Second Opinion (3/shift) with honest offline fallback and stale-response protection.
-- Invariant suite (10,020 cases), 27 offline verifier checks, 39-case eval set, live eval runs, 20-check headless end-to-end run against production.
+- Invariant suite (10,020 cases), 27 offline verifier checks, 39-case eval set, live eval runs, 30-check headless end-to-end run against production (including real software-WebGL intro, title card and outcome cutscene).
 - Demo video rendered from the live production site: 76.7 s, 1440×900, narration + burned-in and soft captions, all four on-screen AI calls answered live by Gemini in the captured run (`docs/demo/`).
 - Docs: this README, `WORKFLOW.md`, and `docs/devpost-copy.md`.
 
 **Not done / known limits**
 
 - No custom domain — runs on the Vercel production alias `awaaz-umber.vercel.app` (custom-domain bonus not claimed).
+- The 3D layer is deliberately **stylised low-poly**, not photoreal or GTA-style: the stall, people, jeep and phone are procedural flat-shaded primitives with canvas-drawn textures, built for a fast mobile page rather than an open world. It was verified in headless Chrome with ANGLE Metal and software SwiftShader at 1280×900 and 390×844; Safari/Firefox with WebGL are expected to work (WebGL2 + ES modules) but were not separately tested — without WebGL it simply stays 2D.
 - The live AI depends on a free-tier Gemini key; under heavy external traffic a model can be rate-limited and the checker will fall back to rules (labelled), not fail.
 - The Proof Checker is decision support, not a bank API: it reads pasted text and never logs into anything. The card says so.
 - The demo video still has to be uploaded by the builder and linked in Devpost (`docs/devpost-copy.md` has `VIDEO_URL_HERE`); the Devpost submission itself has not been made from this workspace.
