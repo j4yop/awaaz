@@ -1,6 +1,6 @@
 # AWAAZ — Devpost submission copy (updated)
 
-> Use this to replace the earlier Devpost draft. The 76.7 s demo is rendered locally at `docs/demo/awaaz-demo.mp4` (poster `docs/demo/awaaz-demo-poster.jpg`); upload it, then replace `VIDEO_URL_HERE` with the public link and confirm every gallery image before submitting. Built and verified state: https://awaaz-umber.vercel.app (includes optional stylised 3D cutscenes; gallery screenshots include the intro and an outcome cutscene).
+> Use this to replace the earlier Devpost draft. The 85.2 s demo is rendered locally at `docs/demo/awaaz-demo.mp4` (poster `docs/demo/awaaz-demo-poster.jpg`, the 3D cold-open title card); upload it, then replace `VIDEO_URL_HERE` with the public link and confirm every gallery image before submitting. Built and verified state: https://awaaz-umber.vercel.app (includes optional stylised 3D cutscenes; gallery screenshots include the intro, title card, mobile intro and an outcome cutscene).
 
 ---
 
@@ -94,4 +94,4 @@ Three times per shift, **Ask AI** sends the customer's visible state (receipt + 
 
 - **Live:** https://awaaz-umber.vercel.app
 - **GitHub:** https://github.com/j4yop/awaaz
-- **Video:** VIDEO_URL_HERE — rendered source: [`docs/demo/awaaz-demo.mp4`](docs/demo/awaaz-demo.mp4) (76.7 s, 1440×900, 30 fps, captions; recorded against the live site with real Gemini calls)
+- **Video:** VIDEO_URL_HERE — rendered source: [`docs/demo/awaaz-demo.mp4`](docs/demo/awaaz-demo.mp4) (85.2 s, 1440×900, 30 fps, burned-in + soft-subtitle captions, 12.8 MB; recorded against the live site with real Gemini calls, the live 3D cold open + title card and two real 3D outcome cutscenes)

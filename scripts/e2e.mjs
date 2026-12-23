@@ -299,12 +299,15 @@ try {
         sawCut = true;
       } catch {}
       if (sawCut) {
-        await sleep(520);
-        const oc = await js(`({ kind: document.querySelector("#cine").dataset.kind, caption: (document.querySelector("#cineCaption")?.textContent || "").trim(), active: window.__awaaz3d.activeKind(), timer: (document.querySelector("#timer")?.innerText || "").trim() })`);
+        // Wait for the story's stamp beat (0.18–0.92s in) so the frame shows the jeep arrived,
+        // then verify the timer stays frozen before Skip returns to the 2D feedback.
+        await waitFor(`document.querySelector("#cine.on") && document.querySelector(".cine-stamp.on")`, 8000, "outcome cutscene beat");
+        await sleep(220);
+        const oc = await js(`({ kind: document.querySelector("#cine").dataset.kind, caption: (document.querySelector("#cineCaption")?.textContent || "").trim(), stamp: (document.querySelector(".cine-stamp")?.textContent || "").trim(), active: window.__awaaz3d.activeKind(), timer: (document.querySelector("#timer")?.innerText || "").trim() })`);
         await shot("11-cutscene-outcome-3d.png");
-        await sleep(800);
+        await sleep(520);
         const timer2 = await js(`(document.querySelector("#timer")?.innerText || "").trim()`);
-        check("first decision opens the matching 3D outcome cutscene over paused feedback", ["sip", "caught", "served_fake", "rejected_genuine"].includes(oc.kind) && oc.active === oc.kind && oc.caption.length > 6 && oc.timer === timer2, `${JSON.stringify(oc)} · timer ${oc.timer} → ${timer2}`);
+        check("first decision opens the matching 3D outcome cutscene over paused feedback", ["sip", "caught", "served_fake", "rejected_genuine"].includes(oc.kind) && oc.active === oc.kind && oc.caption.length > 6 && oc.stamp.length > 2 && oc.timer === timer2, `${JSON.stringify(oc)} · timer ${oc.timer} → ${timer2}`);
         await js(`document.querySelector("#cineSkip").click()`);
         await waitFor(`!document.querySelector("#cine") && !window.__awaaz3d.isActive()`, 5000, "outcome cutscene skipped");
         check("Skip closes the outcome cutscene and leaves the 2D feedback + Next intact", await js(`Boolean(document.querySelector("#nextBtn")) && Boolean(document.querySelector(".feedback")) && !document.querySelector("#app").inert`));

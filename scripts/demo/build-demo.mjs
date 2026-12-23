@@ -8,10 +8,12 @@
 //   1. Synthesizes each narration line with macOS `say` and measures it (so captions,
 //      voice and picture are timed from real audio durations).
 //   2. Drives https://awaaz-umber.vercel.app in headless Chrome over CDP and records
-//      the real screen with Page.startScreencast (1440×900):
-//      opening card → live home → Proof Checker (perfect fake, prompt injection, genuine)
-//      → a seeded stall shift (perfect fake caught → Ask AI on an honest payment → serve)
-//      → auto-played remainder as a clear timelapse → debrief → end card.
+//      the real screen with Page.startScreencast (1440×900), WebGL enabled:
+//      opening card → live 3D cold open (stall, queue, QR, silent soundbox, title card) → live home
+//      → Proof Checker (perfect fake, prompt injection, genuine)
+//      → a seeded stall shift (perfect fake caught with the police-jeep 3D cutscene → Ask AI on an
+//      honest payment → serve with the 3D sip cutscene) → auto-played remainder as a clear
+//      timelapse (outcome cutscenes skipped) → debrief → end card.
 //   3. Edits on a timeline: trims long model waits and the timelapse (jump cuts), burns in
 //      one/two-line captions (transparent PNGs rendered from caption.html via Chrome),
 //      mixes narration, writes an .srt, embeds it as soft subtitles, fades in/out, encodes.
@@ -67,6 +69,13 @@ const SCENES = [
       { vo: "Every morning, a pixel-perfect Payment Successful screen tries to fool a chai stall.", cap: "Every morning, a pixel-perfect “Payment Successful” tries to fool a chai stall." },
       { vo: "But a screenshot is only a claim.", cap: "But a screenshot is only a claim." },
     ],
+  },
+  {
+    id: "intro",
+    lead: 0,
+    tail: 0,
+    min: 8.4, // the live 3D cold open carries its own captions + title card; no narration needed
+    lines: [],
   },
   {
     id: "home",
@@ -278,7 +287,7 @@ async function main() {
     CHROME,
     [
       "--headless=new",
-      "--disable-gpu",
+      "--enable-unsafe-swiftshader", // WebGL for the optional 3D cutscenes (ANGLE/Metal when available, SwiftShader fallback)
       "--hide-scrollbars",
       "--no-first-run",
       "--no-default-browser-check",
@@ -431,11 +440,20 @@ async function main() {
   await ev("window.__playCard()");
   await holdSceneEdit("open", { at: marks.scenes.open });
 
+  /* ---- scene: live 3D cold open ---- */
+  log("   → live 3D cold open (auto intro)");
+  await live("/");
+  await waitFor(`!!document.querySelector("#cine.on") && !!document.querySelector("#startBtn")`, 30000, "3D cold open overlay");
+  marks.scenes.intro = nowS();
+  await waitFor(`document.querySelector(".cine-title")?.classList.contains("on")`, 15000, "3D intro title card");
+  marks.extra.intro = await ev(`({ kicker: document.querySelector(".cine-kicker")?.innerText.replace(/\\s+/g," ").trim(), title: document.querySelector(".cine-title")?.innerText.replace(/\\s+/g," ").trim(), caption: document.querySelector("#cineCaption")?.innerText.trim(), canvas: [document.querySelector(".cine-canvas")?.width, document.querySelector(".cine-canvas")?.height], lowPower: window.__awaaz3d?.isLowPower() })`);
+  log(`     3D intro: “${marks.extra.intro.title}” · canvas ${marks.extra.intro.canvas.join("×")} · lowPower=${marks.extra.intro.lowPower}`);
+  await holdSceneEdit("intro", { at: marks.scenes.intro });
+
   /* ---- scene: live home ---- */
   log("   → live home");
-  await live("/");
-  await waitFor(`!!document.querySelector("#startBtn") && document.fonts.status === "loaded"`, 20000, "live home");
-  await sleep(280);
+  await waitFor(`!document.querySelector("#cine") && !!document.querySelector("#startBtn") && document.fonts.status === "loaded"`, 10000, "intro finished, live home");
+  await sleep(240);
   marks.scenes.home = nowS();
   await holdSceneEdit("home", { at: marks.scenes.home });
 
@@ -518,10 +536,25 @@ async function main() {
   await click("#rejectBtn");
   await waitFor(`!!document.querySelector(".feedback")`, 3000, "fake feedback");
   const fb1 = await ev(`document.querySelector(".fb-verdict")?.innerText.replace(/\\s+/g," ").trim() + " | " + document.querySelector(".fb-tell")?.innerText.replace(/\\s+/g," ").trim()`);
+  // The optional 3D outcome cutscene plays over the paused 2D feedback: let the police-jeep arrest finish.
+  let cut1 = null;
+  try {
+    await waitFor(`!!document.querySelector("#cine[data-kind]")`, 8000, "caught cutscene");
+    const cutT0 = nowS();
+    await waitFor(`document.querySelector(".cine-stamp.on")`, 8000, "caught cutscene stamp");
+    await sleep(480);
+    const mid = await ev(`({ kind: document.querySelector("#cine").dataset.kind, caption: document.querySelector("#cineCaption")?.innerText.trim(), stamp: document.querySelector(".cine-stamp")?.innerText.trim(), timer: document.querySelector("#timer")?.innerText.trim() })`);
+    await waitFor(`!document.querySelector("#cine")`, 9000, "caught cutscene finished");
+    cut1 = { ...mid, seconds: +(nowS() - cutT0).toFixed(2) };
+    log(`     cutscene: ${cut1.kind} “${cut1.caption}” (stamp “${cut1.stamp}”, ${cut1.seconds}s incl. setup, timer ${cut1.timer})`);
+  } catch (e) {
+    log(`     !! no 3D cutscene captured for the caught case: ${e.message}`);
+  }
   marks.extra.fakeCase = case1;
   marks.extra.fakeFeedback = fb1;
+  marks.extra.cutsceneCaught = cut1;
   log(`     case 1: ${case1.customer} ${case1.due} ref ${case1.ref} → rejected → ${fb1.slice(0, 90)}`);
-  await holdSceneEdit("game-fake", { at: nowS(), minHold: 2.45 });
+  await holdSceneEdit("game-fake", { at: nowS(), minHold: 1.35 });
 
   /* ---- scene: Ask AI on the honest customer, then serve ---- */
   log("   → stall: Ask AI on case 2 (honest), then serve");
@@ -544,13 +577,28 @@ async function main() {
   log(`     case 2: ${case2.customer} ${case2.due} ref ${case2.ref} → truth ${dec2}; Ask AI ${aiIsGemini ? "Gemini" : "OFFLINE FALLBACK"} in ${fmt(tAiDone - tAiClick, 1)}s`);
   log(`     AI: ${aiText.slice(0, 170)}`);
   addCut(tAiClick + 0.25, tAiDone - 0.2, 1.4, "AI wait");
-  await waitUntil(tAiDone + 2.7);
+  await waitUntil(tAiDone + 2.1);
   await click(dec2 === "serve" ? "#serveBtn" : "#rejectBtn");
   await waitFor(`!!document.querySelector(".feedback")`, 3000, "case 2 feedback");
+  // Let the matching outcome cutscene play (sip for the honest payment) before holding on the 2D feedback.
+  let cut2 = null;
+  try {
+    await waitFor(`!!document.querySelector("#cine[data-kind]")`, 8000, "case 2 cutscene");
+    const cutT0 = nowS();
+    await waitFor(`document.querySelector(".cine-stamp.on")`, 8000, "case 2 cutscene stamp");
+    await sleep(420);
+    const mid = await ev(`({ kind: document.querySelector("#cine").dataset.kind, caption: document.querySelector("#cineCaption")?.innerText.trim(), stamp: document.querySelector(".cine-stamp")?.innerText.trim() })`);
+    await waitFor(`!document.querySelector("#cine")`, 9000, "case 2 cutscene finished");
+    cut2 = { ...mid, seconds: +(nowS() - cutT0).toFixed(2) };
+    log(`     cutscene: ${cut2.kind} “${cut2.caption}” (stamp “${cut2.stamp}”, ${cut2.seconds}s incl. setup)`);
+  } catch (e) {
+    log(`     !! no 3D cutscene captured for case 2: ${e.message}`);
+  }
   const fb2 = await ev(`document.querySelector(".fb-verdict")?.innerText.replace(/\\s+/g," ").trim()`);
   marks.extra.honestFeedback = fb2;
+  marks.extra.cutsceneHonest = cut2;
   log(`     feedback: ${fb2}`);
-  await holdSceneEdit("ask-ai", { at: nowS(), minHold: 2.4 });
+  await holdSceneEdit("ask-ai", { at: nowS(), minHold: 1.0 });
 
   /* ---- scene: timelapse the rest of the shift → debrief ---- */
   log("   → stall: auto-play remaining customers (timelapse) → debrief");
@@ -564,7 +612,10 @@ async function main() {
       const dec = await ev(DECIDE_EXPR);
       if (dec !== "serve" && dec !== "reject") throw new Error(`unexpected decide state: ${dec}`);
       await click(dec === "serve" ? "#serveBtn" : "#rejectBtn");
-      await sleep(135);
+      await sleep(85);
+      // Skip the optional outcome cutscene so the timelapse stays quick.
+      await ev(`window.__awaaz3d && window.__awaaz3d.isActive() && window.__awaaz3d.skip()`);
+      await sleep(55);
     } else if (st.fb) {
       await click("#nextBtn");
       await sleep(75);
@@ -807,8 +858,12 @@ async function main() {
   if (dur < 60 || dur > 90) log(`   WARNING: duration ${fmt(dur, 2)}s is outside the 60–90s target`);
   log(`   ${path.relative(ROOT, OUT)} — ${fmt(dur, 2)}s · ${v.width}×${v.height} · ${v.codec_name} ${v.r_frame_rate} · ${a.codec_name} ${a.sample_rate}Hz ${a.channels}ch · ${fmt(sizeMb, 2)} MB${s ? " · soft subtitles " + s.codec_name : ""}`);
 
-  // poster
-  const posterAt = parseFloat(arg("--poster-at", String(editScenes["home"].start + 2.2)));
+  // poster: the 3D cold-open title card when captured (the strongest still), else home
+  const introE = editScenes.intro;
+  const defaultPosterAt = introE
+    ? introE.start + Math.min(7.0, Math.max(1, introE.end - introE.start - 1.2))
+    : editScenes.home.start + 2.2;
+  const posterAt = parseFloat(arg("--poster-at", String(defaultPosterAt)));
   const posterPath = OUT.replace(/\.mp4$/i, "-poster.jpg");
   run("ffmpeg", ["-y", "-v", "error", "-ss", fmt(Math.min(posterAt, dur - 1), 2), "-i", OUT, "-frames:v", "1", "-q:v", "2", posterPath]);
   log(`   poster → ${path.relative(ROOT, posterPath)} (t=${fmt(Math.min(posterAt, dur - 1), 1)}s)`);

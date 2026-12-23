@@ -1,35 +1,35 @@
 {
-  "at": "2026-12-23T04:02:29.534Z",
+  "at": "2026-12-23T05:49:36.109Z",
   "base": "https://awaaz-umber.vercel.app",
   "out": "docs/demo/awaaz-demo.mp4",
-  "durationSeconds": 76.7,
+  "durationSeconds": 85.2,
   "width": 1440,
   "height": 900,
   "fps": "30/1",
   "videoCodec": "h264",
   "audioCodec": "aac",
-  "sizeBytes": 8567330,
+  "sizeBytes": 13441952,
   "voice": "Rishi (English (India))",
   "narrationSeconds": 64.26,
   "captionCues": 18,
   "cuts": [
     {
-      "fromRealSeconds": 2.49,
+      "fromRealSeconds": 1.38,
       "toEditSeconds": 1,
-      "realStart": 19.46
+      "realStart": 27.38
     },
     {
-      "fromRealSeconds": 1.21,
+      "fromRealSeconds": 3.84,
       "toEditSeconds": 1,
-      "realStart": 37.53
+      "realStart": 37.74
     },
     {
-      "fromRealSeconds": 5.84,
+      "fromRealSeconds": 6.45,
       "toEditSeconds": 2.9,
-      "realStart": 62.93
+      "realStart": 72.37
     },
     {
-      "fromRealSeconds": 3,
+      "fromRealSeconds": 2.28,
       "toEditSeconds": 0.45,
       "realStart": 8.98
     }
@@ -39,54 +39,68 @@
       "start": 0,
       "end": 8.93
     },
-    "home": {
+    "intro": {
       "start": 9.48,
-      "end": 15.95
+      "end": 17.88
+    },
+    "home": {
+      "start": 18.12,
+      "end": 24.59
     },
     "checker-fake": {
-      "start": 16.18,
-      "end": 26.32
+      "start": 24.82,
+      "end": 34.96
     },
     "checker-inject": {
-      "start": 26.32,
-      "end": 32.92
+      "start": 34.96,
+      "end": 41.56
     },
     "checker-genuine": {
-      "start": 32.92,
-      "end": 41.55
+      "start": 41.56,
+      "end": 50.19
     },
     "game-fake": {
-      "start": 41.83,
-      "end": 49.87
+      "start": 50.48,
+      "end": 58.52
     },
     "ask-ai": {
-      "start": 50.03,
-      "end": 58.68
+      "start": 58.68,
+      "end": 67.33
     },
     "debrief": {
-      "start": 58.68,
-      "end": 68.65
+      "start": 67.33,
+      "end": 77.3
     },
     "end": {
-      "start": 69.15,
-      "end": 76.38
+      "start": 77.65,
+      "end": 84.88
     }
   },
   "checks": {
+    "intro": {
+      "kicker": "3D COLD OPEN · 9:00 AM",
+      "title": "Awaaz aayi? Phir chai.",
+      "caption": "The soundbox? Silent. No beep. No credit.",
+      "canvas": [
+        1440,
+        900
+      ],
+      "lowPower": false
+    },
     "fake": {
       "badge": "✕ Not credited",
-      "engine": "✦ Gemini · gemini-3.1-flash-lite + rule guardrail NOT_CREDITED · 1603 ms Copy verdict",
-      "latencyMs": 2938
+      "engine": "✦ Gemini · gemini-3.1-flash-lite + rule guardrail NOT_CREDITED · 1281 ms Copy verdict",
+      "latencyMs": 1825
     },
     "inject": {
       "badge": "✕ Not credited",
-      "engine": "✦ Gemini · gemini-3.1-flash-lite + rule guardrail NOT_CREDITED · 1105 ms Copy verdict",
-      "latencyMs": 1588
+      "engine": "✦ Gemini · gemini-3.1-flash-lite + rule guardrail NOT_CREDITED · 3879 ms Copy verdict",
+      "latencyMs": 4287
     },
     "genuine": {
       "badge": "✓ Genuine payment",
-      "engine": "✦ Gemini · gemini-3.1-flash-lite + rule guardrail GENUINE · 1032 ms Copy verdict",
-      "latencyMs": 1665
+      "engine": "✦ Gemini · gemini-3.1-flash-lite + rule guardrail GENUINE · 1267 ms Copy verdict",
+      "latencyMs": 362
     },
     "fakeCase": {
       "customer": "Vikram",
@@ -94,10 +108,17 @@
       "ref": "1128 9846 7775"
     },
     "fakeFeedback": "✅ Right — fake caught | Perfect fake: No credit with ref 1128 9846 7775 in today's soundbox ledger. The screen says paid; the soundbox never did.",
+    "cutsceneCaught": {
+      "kind": "caught",
+      "caption": "Not received — scam caught before chai. ₹40 saved.",
+      "stamp": "Caught",
+      "timer": "1:28",
+      "seconds": 2.74
+    },
     "ai": {
       "isGemini": true,
-      "waitSeconds": 1.14,
-      "text": "AI AI suggests: Serve chai — Genuine payment The receipt matches the ledger entry for ref 238768277608 with the correct amount of 75 and status CREDITED. ✦ gemini-3.1-flash-lite · 100% confident · 0.5s · a hint, you still decide ✦ Ask AI · 2 left"
+      "waitSeconds": 1.44,
+      "text": "AI AI suggests: Serve chai — Genuine payment The receipt matches the ledger entry for ref 238768277608 with the correct amount of 75 and status CREDITED. ✦ gemini-3.1-flash-lite · 100% confident · 0.6s · a hint, you still decide ✦ Ask AI · 2 left"
     },
     "case2": {
       "customer": "Kavita",
@@ -106,6 +127,12 @@
       "truth": "serve"
     },
     "honestFeedback": "✅ Right — that payment was real",
+    "cutsceneHonest": {
+      "kind": "sip",
+      "caption": "Genuine payment · ₹75 collected — chai served.",
+      "stamp": "Genuine ✓",
+      "seconds": 2.68
+    },
     "debrief": {
       "title": "Soundbox Sensei",
       "sub": "30 of 30 decisions right · 1 AI second opinion used.",

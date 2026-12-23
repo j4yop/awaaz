@@ -8,7 +8,7 @@ And because the game is really a training ground for a real counter, AWAAZ ships
 
 - **Play:** https://awaaz-umber.vercel.app
 - **Repo:** https://github.com/j4yop/awaaz
-- **Demo:** 76.7 s video — [`docs/demo/awaaz-demo.mp4`](docs/demo/awaaz-demo.mp4) (captions burned in + embedded `.srt`, poster, rebuild script)
+- **Demo:** 85.2 s video — [`docs/demo/awaaz-demo.mp4`](docs/demo/awaaz-demo.mp4) (live 3D cold open + outcome cutscenes, captions burned in + embedded `.srt`, poster, rebuild script)
 - **Stack:** Vite-free static ES modules (vanilla JS + DOM/CSS) + one Vercel serverless function. The core game has zero runtime dependencies; the optional 3D cutscenes lazy-load a vendored copy of **Three.js 0.160.0** (MIT, `vendor/three.module.min.js`). No build step.
 
 ![AWAAZ home](docs/screenshots/01-home-desktop.png)
@@ -186,17 +186,17 @@ Drives the live production URL in headless Chrome over CDP with software WebGL e
 
 [![AWAAZ demo poster](docs/demo/awaaz-demo-poster.jpg)](docs/demo/awaaz-demo.mp4)
 
-**[Watch the 76.7 s demo →](docs/demo/awaaz-demo.mp4)** · 1440×900 · 30 fps · H.264 + AAC · 8.2 MB · burned-in captions plus 18 embedded soft-subtitle cues ([`.srt`](docs/demo/awaaz-demo.srt)).
+**[Watch the 85.2 s demo →](docs/demo/awaaz-demo.mp4)** · 1440×900 · 30 fps · H.264 + AAC · 12.8 MB · burned-in captions plus 18 embedded soft-subtitle cues ([`.srt`](docs/demo/awaaz-demo.srt)). The poster is the 3D cold open's title card.
 
-The footage is a real capture of **production** (`https://awaaz-umber.vercel.app`) driven in headless Chrome — not a mockup or a screen recording of a local build. In the captured run every AI call was answered live by Gemini:
+The footage is a real capture of **production** (`https://awaaz-umber.vercel.app`) driven in headless Chrome with WebGL enabled — not a mockup or a screen recording of a local build. The captured run includes the real **3D chai-stall cold open** (queue, chai cut, three sips, QR scan, "Payment Successful" against a silent soundbox, title card) and two real **3D outcome cutscenes** over the paused 2D feedback: the police jeep arriving when the fake is caught, and the happy sip when a genuine payment is served. Remaining outcome cutscenes were skipped during the auto-played timelapse. Every AI call was answered live by Gemini in the captured run:
 
-- Proof Checker **Perfect fake** → `NOT_CREDITED` from `gemini-3.1-flash-lite` + rule guardrail, 1.6 s
-- Proof Checker **Prompt injection** → `NOT_CREDITED` from `gemini-3.1-flash-lite` + rule guardrail, 1.1 s
-- Proof Checker **Genuine** → `GENUINE` from `gemini-3.1-flash-lite` + rule guardrail, 1.0 s
-- In-game **Ask AI** on an honest ₹75 payment → `Serve chai — Genuine payment` from `gemini-3.1-flash-lite`, 1.1 s; then the stall serves it
+- Proof Checker **Perfect fake** → `NOT_CREDITED` from `gemini-3.1-flash-lite` + rule guardrail, verdict on screen in 1.8 s (engine reported 1,281 ms)
+- Proof Checker **Prompt injection** → `NOT_CREDITED` from `gemini-3.1-flash-lite` + rule guardrail, verdict on screen in 4.3 s (engine reported 3,879 ms)
+- Proof Checker **Genuine** → `GENUINE` from `gemini-3.1-flash-lite` + rule guardrail, verdict on screen in 0.4 s (engine reported 1,267 ms)
+- In-game **Ask AI** on an honest ₹75 payment → `Serve chai — Genuine payment` from `gemini-3.1-flash-lite`, 1.4 s live wait; then the stall serves it
 - Seeded 30-customer shift auto-played to a clean 30/30 debrief (`eval`-style auto-player reads only the DOM receipt and ledger)
 
-What is edited, plainly: narration is synthesized with macOS `say` (`Rishi (English in India)`, 185 wpm — no human voice track). Four jump cuts, all listed in `docs/demo/awaaz-demo.json`: two long Gemini waits (2.49 s → 1.0 s and 1.21 s → 1.0 s), the home page load (3.0 s → 0.45 s), and the auto-played remainder of the shift as a 5.84 s → 2.9 s timelapse. Everything else is 1× real time. The exact per-scene timings and captured verdict strings are in [`docs/demo/awaaz-demo.json`](docs/demo/awaaz-demo.json), written by the same script from measurements, not by hand.
+What is edited, plainly: narration is synthesized with macOS `say` (`Rishi (English in India)`, 185 wpm — no human voice track; the 3D cold open has no narration and uses its own on-screen captions). Four jump cuts, all listed in `docs/demo/awaaz-demo.json`: two long Gemini waits (1.4 s → 1.0 s and 3.8 s → 1.0 s), the opening-card → 3D cold-open handoff (2.3 s → 0.45 s), and the auto-played remainder of the shift as a 6.5 s → 2.9 s timelapse (with its optional 3D cutscenes skipped). Everything else is 1× real time. The exact per-scene timings and captured verdict strings are in [`docs/demo/awaaz-demo.json`](docs/demo/awaaz-demo.json), written by the same script from measurements, not by hand.
 
 Rebuild (Node ≥ 22, Chrome, ffmpeg, macOS `say`; needs the live site and its API key):
 
@@ -205,7 +205,7 @@ node scripts/demo/build-demo.mjs                 # → docs/demo/awaaz-demo.mp4 
 node scripts/demo/build-demo.mjs --keep --preview-dir /tmp/awaaz-preview   # keep frames + per-scene previews
 ```
 
-The builder (`scripts/demo/build-demo.mjs`) verifies the curated shift seed with `engine.js` before recording, records with CDP `Page.startScreencast`, builds captions from `scripts/demo/caption.html`, mixes narration on the edit timeline, encodes H.264/AAC with `mov_text` subtitles, and probes the result. Because the AI calls are live, a re-run can catch a different model or a visible timeout; the JSON records which happened.
+The builder (`scripts/demo/build-demo.mjs`) verifies the curated shift seed with `engine.js` before recording, records production with CDP `Page.startScreencast` at 1440×900 with WebGL enabled (`--enable-unsafe-swiftshader` as software fallback), lets the real 3D cold open reach its title card and captures the first two outcome cutscenes (skipping the rest for the timelapse), builds captions from `scripts/demo/caption.html`, mixes narration on the edit timeline, encodes H.264/AAC with `mov_text` subtitles, uses the intro title card as the poster, and probes the result. Because the AI calls are live, a re-run can catch a different model or a visible timeout; the JSON records which happened.
 
 ---
 
@@ -243,7 +243,7 @@ test-verify.mjs     unit checks + offline/live eval
 scripts/e2e.mjs     headless-Chrome end-to-end run (2D flows + 3D intro/outcome cutscenes) + screenshots
 scripts/demo/       demo-video builder, cards + caption templates
 docs/screenshots/   live-site screenshots (desktop, 390 px mobile, 3D intro + outcome cutscene)
-docs/demo/          rendered 76.7 s demo video, .srt, poster, measured summary JSON
+docs/demo/          rendered 85.2 s demo video (3D cold open + outcome cutscenes), .srt, poster, measured summary JSON
 docs/devpost-copy.md  ready-to-paste Devpost submission copy (replace VIDEO_URL_HERE after upload)
 WORKFLOW.md         stage-by-stage build log and status
 ```
@@ -283,7 +283,7 @@ WORKFLOW.md         stage-by-stage build log and status
 - Live AI Proof Checker (`POST /api/verify`) with deterministic guardrail, strict Gemini JSON schema, labelled fallback, rate limit and cache.
 - In-game AI Second Opinion (3/shift) with honest offline fallback and stale-response protection.
 - Invariant suite (10,020 cases), 27 offline verifier checks, 39-case eval set, live eval runs, 30-check headless end-to-end run against production (including real software-WebGL intro, title card and outcome cutscene).
-- Demo video rendered from the live production site: 76.7 s, 1440×900, narration + burned-in and soft captions, all four on-screen AI calls answered live by Gemini in the captured run (`docs/demo/`).
+- Demo video rendered from the live production site: 85.2 s, 1440×900, narration + burned-in and soft captions, the real 3D cold open and two outcome cutscenes captured live, all four on-screen AI calls answered live by Gemini in the captured run (`docs/demo/`).
 - Docs: this README, `WORKFLOW.md`, and `docs/devpost-copy.md`.
 
 **Not done / known limits**
