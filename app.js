@@ -790,7 +790,9 @@ function resultHTML(r) {
       ? `<span class="eng-badge ai">✦ Gemini${r.model ? ` · ${esc(r.model)}` : ""} + rule guardrail</span>`
       : r.degraded
         ? `<span class="eng-badge warn">Rule fallback · AI unavailable${r.llmError ? ` (${esc(r.llmError)})` : ""}</span>`
-        : `<span class="eng-badge">Rule guardrail · no model needed</span>`;
+        : r.llmError && r.llmError !== "llm_skipped"
+          ? `<span class="eng-badge">Rule guardrail decided${r.llmError === "missing_key" ? "" : ` · Gemini ${esc(String(r.llmError).replace(/_/g, " "))}`}</span>`
+          : `<span class="eng-badge">Rule guardrail · no model needed</span>`;
   const override = r.overridden
     ? `<div class="v-override"><b>Guardrail fired.</b> Gemini answered <code>${esc(r.llmVerdict)}</code>; the deterministic rules answered <code>${esc(r.verdict)}</code>. The rules win.</div>`
     : "";

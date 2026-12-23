@@ -126,18 +126,13 @@ Each stage lists a **goal**, **outputs**, **exit test** and **status**. Stages a
 **Goal:** submit before 18:00 IST with a 60–90 s video and a gallery entry.
 
 **Outputs**
-- **Demo video (60–90 s) shot list:**
-  - 0–10 s: hook — “The screenshot says paid. The soundbox says nothing.” Home screen over the shoulder.
-  - 10–30 s: Proof Checker — tap **Perfect fake**, show the guardrail + Gemini verdict; tap **Prompt injection** and show it still says Not credited.
-  - 30–45 s: back to the stall — one fake caught, one honest served, press **Ask AI** once on a tricky customer.
-  - 45–65 s: one wrong-payee or collect request and the feedback tell; finish the shift → debrief with per-pattern bars.
-  - 65–80 s: the 5-second real-counter checklist + live URL on screen.
-- **Devpost copy:** refreshed to describe the shipped Proof Checker, in-game AI, model-reliability work and eval evidence (replaces the earlier “what's next” placeholder; video link must point to the real upload, not a placeholder).
+- **Demo video (60–90 s, rendered):** `docs/demo/awaaz-demo.mp4` — 76.7 s at 1440×900, 30 fps, H.264 + AAC, narration (`say`, Rishi English-India), burned-in captions plus embedded soft subtitles, poster `awaaz-demo-poster.jpg`, sidecar `.srt`, build/measurement JSON. Captured scene by scene against production (`https://awaaz-umber.vercel.app`) in headless Chrome: open card → home → Proof Checker perfect fake → prompt injection → genuine → one fake caught in the stall → Ask AI on a genuine payment → auto-played shift to 30/30 debrief → end card. Four live Gemini calls answered during capture (`gemini-3.1-flash-lite`, 1.0–1.6 s); jump cuts only for long model waits, the auto-played remainder and page loads, all itemised in `docs/demo/awaaz-demo.json`.
+- **Devpost copy:** refreshed to describe the shipped Proof Checker, in-game AI, model-reliability work and eval evidence (replaces the earlier “what's next” placeholder; `VIDEO_URL_HERE` stays until the builder uploads the rendered MP4 and pastes the link).
 - **Gallery:** screenshots in `docs/screenshots/` (home, checker fake/genuine/mobile, stall, Ask AI, debrief), repo link, live URL.
 
 **Exit test:** Devpost submission confirmed by the builder; live URL, repo and video all load logged-out.
 
-**Status:** ⏳ Builder-owned — demo video upload and final Devpost submission are completed by the account owner (not done from this repo workspace).
+**Status:** ▶ Partly done — 76.7 s demo video rendered from the live production site (`docs/demo/awaaz-demo.mp4`, 1440×900, 30 fps, H.264 + AAC, 18 caption cues, 8.2 MB; built by `scripts/demo/build-demo.mjs`, measurements in `docs/demo/awaaz-demo.json`), with poster, `.srt`, and refreshed Devpost copy (`docs/devpost-copy.md`). **Still builder-owned:** upload the MP4 (e.g. YouTube unlisted), replace `VIDEO_URL_HERE` in the Devpost copy, pick gallery images, and submit on Devpost — none of those happened from this workspace. Uploading/transcoding by the host may change the file; the local render is the source.
 
 ---
 
@@ -153,6 +148,7 @@ python3 -m http.server 5173          # game-only local preview
 npx vercel dev                       # full local stack incl. /api/verify
 vercel deploy --prod --yes           # production deploy
 node scripts/e2e.mjs                 # live headless-Chrome run + screenshots
+node scripts/demo/build-demo.mjs     # rebuild demo mp4/srt/poster/json from live production
 git add -A && git commit -m "..." && git push   # source of truth
 
 # after deploy: verify

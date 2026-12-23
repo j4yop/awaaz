@@ -1,0 +1,71 @@
+1
+00:00:00,490 --> 00:00:05,999
+Every morning, a pixel-perfect “Payment Successful” tries to fool a chai stall.
+
+2
+00:00:05,989 --> 00:00:08,601
+But a screenshot is only a claim.
+
+3
+00:00:09,771 --> 00:00:14,064
+Awaaz is a 90-second game about the only proof that counts.
+
+4
+00:00:14,054 --> 00:00:15,667
+The soundbox ledger.
+
+5
+00:00:16,569 --> 00:00:21,683
+Real-world mode: paste the customer's receipt and your own credit message.
+
+6
+00:00:21,673 --> 00:00:25,991
+Rules guardrail the verdict, and Gemini reads the messy language.
+
+7
+00:00:26,661 --> 00:00:30,881
+A receipt that orders the model to ignore its instructions still fails.
+
+8
+00:00:30,871 --> 00:00:32,438
+The guardrail wins.
+
+9
+00:00:33,260 --> 00:00:36,912
+A real credit matches the receipt and the bill: genuine.
+
+10
+00:00:36,902 --> 00:00:41,221
+The engine, model and confidence are printed on the card.
+
+11
+00:00:42,171 --> 00:00:47,378
+Then the stall: 30 customers, 90 seconds, 7 scam patterns.
+
+12
+00:00:47,368 --> 00:00:49,542
+Generated fresh every shift.
+
+13
+00:00:50,423 --> 00:00:55,257
+Stuck? Ask AI for a second opinion: a labelled hint from Gemini.
+
+14
+00:00:55,247 --> 00:00:58,351
+Three per shift, while the clock keeps running.
+
+15
+00:00:58,971 --> 00:01:02,893
+Answer all 30, and the debrief breaks down every pattern.
+
+16
+00:01:02,883 --> 00:01:07,173
+Each pattern gets its own score, and the next shift adapts to you.
+
+17
+00:01:09,686 --> 00:01:12,494
+Awaaz. Awaaz aayi? Phir chai.
+
+18
+00:01:12,484 --> 00:01:15,802
+Play it now at awaaz-umber.vercel.app

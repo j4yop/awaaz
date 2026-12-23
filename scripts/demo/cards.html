@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=1440, initial-scale=1" />
+    <title>AWAAZ demo card</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;0,9..144,800;1,9..144,600;1,9..144,800&family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --cream: #f4ecdc;
+        --paper: #fffdf7;
+        --ink: #1b1a16;
+        --muted: #6f675b;
+        --green: #0f5132;
+        --saffron: #e98a2b;
+        --red: #b83a24;
+        --line: #e3d7c2;
+        --mono: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+        --serif: "Fraunces", Georgia, "Times New Roman", serif;
+        --sans: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; width: 100%; height: 100%; }
+      body {
+        font-family: var(--sans);
+        color: var(--ink);
+        background:
+          radial-gradient(1100px 620px at 88% -10%, rgba(233, 138, 43, 0.22), transparent 62%),
+          radial-gradient(1000px 720px at -10% 42%, rgba(15, 81, 50, 0.16), transparent 62%),
+          var(--cream);
+        overflow: hidden;
+      }
+      .top {
+        position: absolute;
+        top: 44px;
+        left: 64px;
+        right: 64px;
+        display: flex;
+        justify-content: space-between;
+        font: 600 12.5px var(--mono);
+        letter-spacing: 0.16em;
+        text-transform: uppercase;
+        color: var(--muted);
+      }
+      .wrap {
+        position: absolute;
+        inset: 0;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        text-align: center;
+        padding: 0 90px;
+      }
+      .hide { opacity: 0; }
+      body.ready .rise {
+        animation: rise 0.7s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+      body.ready .d1 { animation-delay: 0.08s; }
+      body.ready .d2 { animation-delay: 0.26s; }
+      body.ready .d3 { animation-delay: 0.5s; }
+      body.ready .d4 { animation-delay: 0.68s; }
+      body.ready .d5 { animation-delay: 0.86s; }
+      @keyframes rise {
+        from { opacity: 0; transform: translateY(22px); }
+        to { opacity: 1; transform: translateY(0); }
+      }
+
+      /* ---------- open card ---------- */
+      .open-kicker {
+        font: 600 14px var(--mono);
+        letter-spacing: 0.18em;
+        text-transform: uppercase;
+        color: var(--green);
+        background: rgba(255, 253, 247, 0.7);
+        border: 1px solid var(--line);
+        padding: 9px 16px;
+        border-radius: 999px;
+        margin-bottom: 42px;
+      }
+      .open-a, .open-b {
+        font-family: var(--serif);
+        font-weight: 800;
+        font-size: 108px;
+        line-height: 1.02;
+        letter-spacing: -0.045em;
+        margin: 0;
+      }
+      .open-a { color: var(--ink); }
+      .open-b { color: var(--green); }
+      .open-b em { font-style: italic; color: var(--saffron); }
+      .rule {
+        width: 84px;
+        height: 4px;
+        border-radius: 4px;
+        background: var(--saffron);
+        margin: 42px 0 30px;
+      }
+      .open-sub {
+        font-size: 25px;
+        line-height: 1.45;
+        color: var(--muted);
+        max-width: 940px;
+        margin: 0;
+      }
+      .open-sub b { color: var(--ink); font-weight: 700; }
+
+      /* ---------- end card ---------- */
+      .end-word {
+        font-family: var(--serif);
+        font-weight: 800;
+        font-size: 92px;
+        letter-spacing: -0.045em;
+        color: var(--green);
+        line-height: 1;
+        margin: 0 0 18px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+      }
+      .bars { display: inline-flex; align-items: center; gap: 6px; height: 66px; }
+      .bars i { display: block; width: 8px; border-radius: 6px; background: var(--saffron); height: 28px; }
+      .bars i:nth-child(2) { height: 54px; }
+      .bars i:nth-child(3) { height: 40px; }
+      .bars i:nth-child(4) { height: 62px; }
+      .bars i:nth-child(5) { height: 30px; }
+      body.ready .bars i { animation: bar 1.1s ease-in-out infinite alternate; }
+      body.ready .bars i:nth-child(2) { animation-delay: 0.15s; }
+      body.ready .bars i:nth-child(3) { animation-delay: 0.3s; }
+      body.ready .bars i:nth-child(4) { animation-delay: 0.1s; }
+      body.ready .bars i:nth-child(5) { animation-delay: 0.25s; }
+      @keyframes bar { from { transform: scaleY(0.55); } to { transform: scaleY(1); } }
+      .end-tag {
+        font-family: var(--serif);
+        font-weight: 700;
+        font-size: 62px;
+        letter-spacing: -0.03em;
+        margin: 0 0 14px;
+        color: var(--ink);
+      }
+      .end-tag em { font-style: italic; color: var(--saffron); font-weight: 800; }
+      .end-sub {
+        font-size: 23px;
+        color: var(--muted);
+        margin: 0 0 38px;
+      }
+      .url {
+        font: 600 30px var(--mono);
+        letter-spacing: -0.01em;
+        color: #fffdf7;
+        background: var(--green);
+        padding: 20px 36px;
+        border-radius: 18px;
+        box-shadow: 0 8px 0 #08341f;
+        margin-bottom: 26px;
+      }
+      .url small { opacity: 0.75; font-weight: 500; }
+      .end-meta {
+        display: flex;
+        gap: 10px;
+        flex-wrap: wrap;
+        justify-content: center;
+        margin-bottom: 8px;
+      }
+      .end-meta span {
+        font: 600 15px var(--sans);
+        color: var(--ink);
+        background: rgba(255, 253, 247, 0.72);
+        border: 1px solid var(--line);
+        padding: 8px 14px;
+        border-radius: 999px;
+      }
+      .end-foot {
+        position: absolute;
+        bottom: 42px;
+        left: 0;
+        right: 0;
+        text-align: center;
+        font: 500 13px var(--mono);
+        letter-spacing: 0.06em;
+        color: var(--muted);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="top"><span>LARPATHON 2026 · AWAAZ</span><span>THE SOUNDBOX IS THE TRUTH</span></div>
+    <div class="wrap" id="wrap"></div>
+    <div class="end-foot hide" id="foot"></div>
+    <script>
+      const card = new URLSearchParams(location.search).get("card") || "open";
+      const wrap = document.getElementById("wrap");
+      const foot = document.getElementById("foot");
+      if (card === "end") {
+        wrap.innerHTML = `
+          <div class="end-word rise d1">AWAAZ<span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span></div>
+          <div class="end-tag rise d2">Awaaz aayi? <em>Phir chai.</em></div>
+          <div class="end-sub rise d2">The screenshot is a claim. The soundbox is the truth.</div>
+          <div class="url rise d3">awaaz-umber.vercel.app</div>
+          <div class="end-meta rise d4">
+            <span>☕ 90-second shift</span><span>7 scam patterns</span><span>✦ Live Gemini Proof Checker</span><span>3 AI hints a shift</span>
+          </div>`;
+        foot.textContent = "built solo for LARPATHON 2026  ·  github.com/j4yop/awaaz";
+      } else {
+        wrap.innerHTML = `
+          <div class="open-kicker rise d1">AWAAZ · LIVE DEMO · LARPATHON 2026</div>
+          <h1 class="open-a rise d2">The screenshot says paid.</h1>
+          <h1 class="open-b rise d3">The soundbox <em>says nothing.</em></h1>
+          <div class="rule rise d4"></div>
+          <p class="open-sub rise d5">A 90-second game about the only proof that counts — <b>and a live AI proof checker for real receipts.</b></p>`;
+      }
+      // Only reveal once the webfonts are in, so the captured frames never show a font swap.
+      // With ?hold=1 the entrance animation waits for the capture script to call window.__playCard().
+      const hold = new URLSearchParams(location.search).get("hold") === "1";
+      const go = () => requestAnimationFrame(() => { document.body.classList.add("ready"); });
+      const afterFonts = () => {
+        if (hold) window.__cardReady = true;
+        else setTimeout(go, 60);
+      };
+      if (hold) window.__playCard = go;
+      if (document.fonts && document.fonts.ready) document.fonts.ready.then(afterFonts);
+      else setTimeout(afterFonts, 350);
+    </script>
+  </body>
+</html>

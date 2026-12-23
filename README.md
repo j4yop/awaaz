@@ -8,6 +8,7 @@ And because the game is really a training ground for a real counter, AWAAZ ships
 
 - **Play:** https://awaaz-umber.vercel.app
 - **Repo:** https://github.com/j4yop/awaaz
+- **Demo:** 76.7 s video — [`docs/demo/awaaz-demo.mp4`](docs/demo/awaaz-demo.mp4) (captions burned in + embedded `.srt`, poster, rebuild script)
 - **Stack:** Vite-free static ES modules (vanilla JS + DOM/CSS) + one Vercel serverless function. Zero runtime dependencies, no canvas, no 3D, no build step.
 
 ![AWAAZ home](docs/screenshots/01-home-desktop.png)
@@ -80,7 +81,7 @@ mergeVerdicts  (rules decisive → rules win; model wording kept only when its v
 - **Verdicts (9):** `GENUINE`, `NOT_CREDITED`, `UNDERPAID`, `PENDING`, `COLLECT_REQUEST`, `WRONG_PAYEE`, `STALE_REPLAY`, `SCAM_REQUEST`, `UNVERIFIED`.
 - **Guardrail:** if the rule engine is decisive, its verdict always wins. If Gemini disagrees, the card says so (“Guardrail fired: Gemini answered X; deterministic rules answered Y. The rules win.”) and the model's summary, issues and actions are dropped — a rogue “Serve it” can never leak through.
 - **Prompt-injection defence:** receipt/credit text is labelled untrusted data inside the prompt, the response is constrained to a JSON schema, and the rules still decide anything they can prove.
-- **Honest labels:** the verdict card prints the engine (`✦ Gemini · model + rule guardrail`, `Rule guardrail · no model needed`, or `Rule fallback · AI unavailable (http_429)`), the model name, the verdict code and the latency. There is no hidden fake AI.
+- **Honest labels:** the verdict card prints the engine (`✦ Gemini · model + rule guardrail`, `Rule guardrail · no model needed`, `Rule guardrail decided · Gemini <why it didn't answer>`, or `Rule fallback · AI unavailable (http_429)`), the model name, the verdict code and the latency. There is no hidden fake AI. If the model was tried but timed out on a rule-decidable input, the card says “Rule guardrail decided · Gemini timeout” instead of pretending no model was needed.
 - **Privacy & abuse limits:** the Gemini key lives only in server env (`GEMINI_API_KEY`); no request bodies are logged or stored; 30 requests/min/IP; 5-minute in-memory result cache per warm instance; 4,000 chars per field / 8,000 total; POST only.
 
 ### Model reliability (free-tier reality)
@@ -166,6 +167,33 @@ Drives the live production URL in headless Chrome over CDP: home at 1280 px and 
 
 ---
 
+## Demo video
+
+[![AWAAZ demo poster](docs/demo/awaaz-demo-poster.jpg)](docs/demo/awaaz-demo.mp4)
+
+**[Watch the 76.7 s demo →](docs/demo/awaaz-demo.mp4)** · 1440×900 · 30 fps · H.264 + AAC · 8.2 MB · burned-in captions plus 18 embedded soft-subtitle cues ([`.srt`](docs/demo/awaaz-demo.srt)).
+
+The footage is a real capture of **production** (`https://awaaz-umber.vercel.app`) driven in headless Chrome — not a mockup or a screen recording of a local build. In the captured run every AI call was answered live by Gemini:
+
+- Proof Checker **Perfect fake** → `NOT_CREDITED` from `gemini-3.1-flash-lite` + rule guardrail, 1.6 s
+- Proof Checker **Prompt injection** → `NOT_CREDITED` from `gemini-3.1-flash-lite` + rule guardrail, 1.1 s
+- Proof Checker **Genuine** → `GENUINE` from `gemini-3.1-flash-lite` + rule guardrail, 1.0 s
+- In-game **Ask AI** on an honest ₹75 payment → `Serve chai — Genuine payment` from `gemini-3.1-flash-lite`, 1.1 s; then the stall serves it
+- Seeded 30-customer shift auto-played to a clean 30/30 debrief (`eval`-style auto-player reads only the DOM receipt and ledger)
+
+What is edited, plainly: narration is synthesized with macOS `say` (`Rishi (English in India)`, 185 wpm — no human voice track). Four jump cuts, all listed in `docs/demo/awaaz-demo.json`: two long Gemini waits (2.49 s → 1.0 s and 1.21 s → 1.0 s), the home page load (3.0 s → 0.45 s), and the auto-played remainder of the shift as a 5.84 s → 2.9 s timelapse. Everything else is 1× real time. The exact per-scene timings and captured verdict strings are in [`docs/demo/awaaz-demo.json`](docs/demo/awaaz-demo.json), written by the same script from measurements, not by hand.
+
+Rebuild (Node ≥ 22, Chrome, ffmpeg, macOS `say`; needs the live site and its API key):
+
+```bash
+node scripts/demo/build-demo.mjs                 # → docs/demo/awaaz-demo.mp4 + .srt + poster + json
+node scripts/demo/build-demo.mjs --keep --preview-dir /tmp/awaaz-preview   # keep frames + per-scene previews
+```
+
+The builder (`scripts/demo/build-demo.mjs`) verifies the curated shift seed with `engine.js` before recording, records with CDP `Page.startScreencast`, builds captions from `scripts/demo/caption.html`, mixes narration on the edit timeline, encodes H.264/AAC with `mov_text` subtitles, and probes the result. Because the AI calls are live, a re-run can catch a different model or a visible timeout; the JSON records which happened.
+
+---
+
 ## Run locally
 
 ```bash
@@ -196,7 +224,10 @@ eval/live-*.json    output of the last live eval runs
 test-engine.mjs     invariant suite (10,020 cases)
 test-verify.mjs     unit checks + offline/live eval
 scripts/e2e.mjs     headless-Chrome end-to-end run + screenshots
+scripts/demo/       demo-video builder, cards + caption templates
 docs/screenshots/   live-site screenshots (desktop + 390 px mobile)
+docs/demo/          rendered 76.7 s demo video, .srt, poster, measured summary JSON
+docs/devpost-copy.md  ready-to-paste Devpost submission copy (replace VIDEO_URL_HERE after upload)
 WORKFLOW.md         stage-by-stage build log and status
 ```
 
@@ -225,13 +256,14 @@ WORKFLOW.md         stage-by-stage build log and status
 - Live AI Proof Checker (`POST /api/verify`) with deterministic guardrail, strict Gemini JSON schema, labelled fallback, rate limit and cache.
 - In-game AI Second Opinion (3/shift) with honest offline fallback and stale-response protection.
 - Invariant suite (10,020 cases), 27 offline verifier checks, 39-case eval set, live eval runs, 20-check headless end-to-end run against production.
-- Docs: this README and `WORKFLOW.md`.
+- Demo video rendered from the live production site: 76.7 s, 1440×900, narration + burned-in and soft captions, all four on-screen AI calls answered live by Gemini in the captured run (`docs/demo/`).
+- Docs: this README, `WORKFLOW.md`, and `docs/devpost-copy.md`.
 
 **Not done / known limits**
 
 - No custom domain — runs on the Vercel production alias `awaaz-umber.vercel.app` (custom-domain bonus not claimed).
 - The live AI depends on a free-tier Gemini key; under heavy external traffic a model can be rate-limited and the checker will fall back to rules (labelled), not fail.
 - The Proof Checker is decision support, not a bank API: it reads pasted text and never logs into anything. The card says so.
-- Devpost submission and the public demo video are completed by the builder outside this repo.
+- The demo video still has to be uploaded by the builder and linked in Devpost (`docs/devpost-copy.md` has `VIDEO_URL_HERE`); the Devpost submission itself has not been made from this workspace.
 
 Built solo for **LARPATHON 2026**.

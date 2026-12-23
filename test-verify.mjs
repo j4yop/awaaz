@@ -109,7 +109,7 @@ add("offline eval is deterministic (re-run identical)", JSON.stringify(offline) 
   const decisive = await runVerify({ receipt: "Collect Request ₹250 from AWAAZ Chai Stall. Approve to pay.", credit: "" }, { skipLlm: true, env: {} });
   add("no-key decisive mode: rule guardrail decides, engine 'rules', not degraded", decisive.engine === "rules" && decisive.degraded === false && decisive.llmError === "llm_skipped" && decisive.verdict === "COLLECT_REQUEST");
   const undecided = await runVerify(
-    { receipt: "Payment Successful ₹120 to awaazchai@upi UPI Ref 1122 3344 5566", credit: "Rs.120 credited to your account awaazchai@upi from RAMESH on 22-12-26." },
+    { receipt: "Payment Successful ₹120 to awaazchai@upi UPI Ref 1122 3344 5566", credit: "Rs.120 credited to your account awaazchai@upi from RAMESH on 22-12-26.", today: "2026-12-22" },
     { skipLlm: true, env: {} },
   );
   add("no-key undecided mode: cautious rule fallback, degraded, asks to confirm the ref", undecided.engine === "rules" && undecided.degraded === true && undecided.verdict === "GENUINE" && /confirm/i.test(undecided.headline));
